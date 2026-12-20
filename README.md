@@ -29,6 +29,8 @@ produced this structure is recorded in
 - JSON Schema contract validation (`src/schemas/`) on pet/order/user/
   inventory/ApiResponse bodies, so response drift fails the suite
 - Store order lifecycle coverage with unique, collision-proof order IDs
+- Pet image upload (multipart) with an in-memory PNG — no binary
+  fixtures committed to the repo
 - Tagged tests (`@smoke`, `@regression`, `@pet`, `@store`, `@user`,
   `@auth`, `@negative`, `@contract`) for slice runs
 - ESLint flat config + Prettier gates, CodeQL, Dependabot
@@ -59,7 +61,7 @@ No browser install step is required: the suite is API-only.
 | ------------------------- | ---------------------------------------------- |
 | `npm test`                | Full suite (default `dev` profile)             |
 | `npm run test:smoke`      | `@smoke` slice                                 |
-| `npm run test:regression` | `@regression` slice (all 15 active tests)      |
+| `npm run test:regression` | `@regression` slice (all 17 active tests)      |
 | `npm run test:dev`        | Full suite, `dev` profile                      |
 | `npm run test:qa`         | Full suite, `qa` profile                       |
 | `npm run test:staging`    | Full suite, `staging` profile                  |
@@ -92,7 +94,7 @@ as a repository variable.
 
 ## Test cases
 
-15 active, unique, data-independent tests, plus 1 known-gap `test.fixme`:
+17 active, unique, data-independent tests, plus 1 known-gap `test.fixme`:
 
 | #   | Test                                                               | Tags                   |
 | --- | ------------------------------------------------------------------ | ---------------------- |
@@ -111,6 +113,8 @@ as a repository variable.
 | 13  | `GET /store/order/{id}` for a non-existent order returns 404       | `@store @negative`     |
 | 14  | `POST /store/order` with a malformed payload is rejected (500)     | `@store @negative`     |
 | 15  | Schema validator accepts valid, rejects malformed (offline)        | `@contract @negative`  |
+| 16  | `POST /pet/{id}/uploadImage` uploads image, echoes metadata        | `@smoke @pet`          |
+| 17  | `POST /pet/{id}/uploadImage` non-integer pet ID returns 404        | `@pet @negative`       |
 | —   | `DELETE /pet/{id}` with an invalid `api_key` is rejected (`fixme`) | `@pet @auth @negative` |
 
 The `fixme` case is a documented known gap, not a skipped failure: the
@@ -122,7 +126,11 @@ a malformed order payload returns 500, not a documented 400. Order IDs
 are large unique values — the spec note restricts order delete to IDs
 below 1000, but that range is shared by every demo user; verified live,
 the instance accepts and deletes large unique IDs, so data independence
-wins. See `tests/auth.spec.js` and `src/data/factories.js`.
+wins. Image upload (tests 16–17) pins another verified behaviour: the
+demo does not validate pet existence or file presence on upload (both
+return 200 and the pet's `photoUrls` are unchanged); only a
+non-integer pet ID is rejected, with 404. See `tests/auth.spec.js`
+and `src/data/factories.js`.
 
 ## Schema contracts
 
@@ -139,7 +147,7 @@ Rationale: [ADR-0003](docs/adr/0003-schema-contracts-without-ajv.md).
 
 ```text
 tests/                    behaviour only, tagged, data-independent
-  pet.spec.js             pet endpoints (8 tests)
+  pet.spec.js             pet endpoints incl. image upload (10 tests)
   store.spec.js           store inventory + order lifecycle (5 tests)
   user.spec.js            user lifecycle (1 test)
   contract.spec.js        schema validator can fail (1 test, offline)

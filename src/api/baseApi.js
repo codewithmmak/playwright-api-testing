@@ -53,7 +53,7 @@ class BaseApi {
     }
   }
 
-  async send(method, path, { apiKey, data, form, params } = {}) {
+  async send(method, path, { apiKey, data, form, multipart, params } = {}) {
     const response = await this.request[method](path, {
       headers: {
         Accept: 'application/json',
@@ -61,6 +61,7 @@ class BaseApi {
       },
       data,
       form,
+      multipart,
       params,
     });
     return {

@@ -6,6 +6,29 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-20
+
+Phase 2 remainder (pet image upload) from
+`docs/ARCHITECTURE_REVIEW.md`; Phase 2 is now fully delivered.
+
+### Added
+
+- Pet image upload tests: `POST /pet/{id}/uploadImage` multipart
+  upload with unique metadata/file name and an in-memory 1x1 PNG (no
+  binary fixture committed), asserting the ApiResponse contract and
+  the exact echoed message; plus a non-integer pet ID negative case
+  (404). Verified live: the demo does not validate pet existence or
+  file presence on upload (both 200, `photoUrls` unchanged).
+  `PetApi.uploadPetImage`, `makePetImage` factory, multipart support
+  in `BaseApi`. Suite is now 17 active tests plus the 1 known-gap
+  `test.fixme`.
+
+### Changed
+
+- Prepared workflow paste pack now carries `upload-artifact` v7 in
+  both upload steps, clearing the last Node 20 deprecation warning
+  once pasted by the repository owner.
+
 ## [2.1.0] - 2026-12-20
 
 Phase 2 (order lifecycle + schema contracts) from

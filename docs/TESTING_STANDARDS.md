@@ -27,6 +27,9 @@ lint enforces the mechanical ones.
   example: every pet returned by `findByStatus=available` is available).
 - No secrets in test data. Generated passwords are per-run throwaways
   for demo accounts; real credentials come from the environment only.
+- File-upload payloads are generated in memory by the data layer
+  (`makePetImage`: unique metadata/file name, 1x1 PNG buffer) — never
+  commit binary fixtures; the repo stays text-only and reviewable.
 
 ## Assertions
 

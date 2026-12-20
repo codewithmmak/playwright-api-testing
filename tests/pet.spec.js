@@ -1,7 +1,7 @@
 'use strict';
 
 const { test, expect } = require('../src/fixtures/apiFixtures');
-const { makePet, uniqueId } = require('../src/data/factories');
+const { makePet, makePetImage, uniqueId } = require('../src/data/factories');
 const { expectApiResponseShape, expectPetShape, pollUntil } = require('../src/utils/assertions');
 
 test.describe('Pet endpoints', () => {
@@ -153,6 +153,44 @@ test.describe('Pet endpoints', () => {
       const { status, body } = await petApi.findPetsByStatus('not-a-real-status');
       expect(status).toBe(200);
       expect(body).toEqual([]);
+    }
+  );
+
+  test(
+    'POST /pet/{id}/uploadImage uploads an image and echoes metadata',
+    { tag: ['@smoke', '@regression', '@pet'] },
+    async ({ petApi, cleanup }) => {
+      const payload = makePet();
+      cleanup.trackPet(payload.id);
+      expect((await petApi.createPet(payload)).status).toBe(200);
+
+      const image = makePetImage();
+      const { status, body } = await petApi.uploadPetImage(payload.id, image);
+
+      // Verified live 2026-12-20: 200 ApiResponse envelope, message is
+      // "additionalMetadata: <value>\nUploaded <file name>, <n> bytes".
+      // The upload does not change the pet's photoUrls on the demo.
+      expect(status).toBe(200);
+      expectApiResponseShape(body);
+      expect(body.code).toBe(200);
+      expect(body.message).toBe(
+        `additionalMetadata: ${image.additionalMetadata}\n` +
+          `Uploaded ${image.file.name}, ${image.file.buffer.length} bytes`
+      );
+    }
+  );
+
+  test(
+    'POST /pet/{id}/uploadImage with a non-integer pet ID returns 404',
+    { tag: ['@regression', '@pet', '@negative'] },
+    async ({ petApi }) => {
+      // The demo does not validate pet existence or file presence on
+      // upload (both return 200, verified live 2026-12-20); a
+      // non-integer ID is the deterministic rejection path.
+      const { status, body } = await petApi.uploadPetImage('not-a-number', makePetImage());
+      expect(status).toBe(404);
+      expectApiResponseShape(body);
+      expect(body.message).toContain('not-a-number');
     }
   );
 });

@@ -30,6 +30,7 @@ module.exports = [
         setInterval: 'readonly',
         clearInterval: 'readonly',
         URL: 'readonly',
+        Buffer: 'readonly',
       },
     },
     rules: {
