@@ -34,7 +34,7 @@ deviations it pins. `src/utils/schemaValidator.ts` supports `type`,
 `required`, `properties`, `additionalProperties` (boolean or schema),
 `items`, `enum`, `pattern`, `minimum`, and `minLength` — and **throws
 on any other keyword**, so a schema can never claim a check that does
-not run. `tests/contract.spec.js` proves the validator rejects
+not run. `tests/contract.spec.ts` proves the validator rejects
 malformed payloads (missing required field, enum violation, wrong
 type, unexpected field), so the contract layer cannot pass vacuously.
 

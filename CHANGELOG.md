@@ -6,7 +6,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Phase 3 (TypeScript migration) Phases 0–2. No test behaviour
+Phase 3 (TypeScript migration) Phases 0–3. No test behaviour
 change; the suite is still 17 active tests + 1 `test.fixme`.
 
 ### Added
@@ -34,6 +34,15 @@ change; the suite is still 17 active tests + 1 `test.fixme`.
   payload factories, and `src/utils/` schema validator/assertions typed
   against `JsonSchema` and the resource interfaces. Fixtures and tests
   remain JavaScript until Phase 3. `any`/`ts-ignore` count stays 0.
+- Phase 3 fixtures + tests + config: typed fixtures
+  (`test.extend<ApiFixtures>()` with a `CleanupTracker` interface),
+  all 5 specs converted to `.spec.ts` (tags and pinned deviations
+  unchanged; deliberately malformed payloads and error-envelope
+  bodies use documented casts through `unknown`, never
+  `any`/`ts-ignore`), and `playwright.config.ts` with `defineConfig`.
+  `allowJs`/`checkJs` removed from `tsconfig.json` — the only
+  remaining `.js` file is `eslint.config.js`, excluded from the
+  TypeScript program. `any`/`ts-ignore` count stays 0.
 
 ### Changed
 

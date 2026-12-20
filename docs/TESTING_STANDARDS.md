@@ -45,7 +45,7 @@ lint enforces the mechanical ones.
   doc in the same pull request. The schemas are the runtime contract;
   the interfaces are the compile-time mirror. The
   validator supports a documented draft-07 subset and throws on
-  unsupported keywords (ADR-0003); `tests/contract.spec.js` proves it
+  unsupported keywords (ADR-0003); `tests/contract.spec.ts` proves it
   can fail.
 - Negative tests assert the exact error status (for example 404),
   not merely "not 200". Where the live API deviates from its spec,
@@ -58,14 +58,14 @@ lint enforces the mechanical ones.
   (`@pet`/`@store`/`@user`), and `@negative`/`@auth` where relevant.
 - Name tests by endpoint and behaviour:
   `DELETE /pet/{id} with api_key removes the pet (authorization filter)`.
-- Spec files are named by area (`pet.spec.js`), never numbered —
+- Spec files are named by area (`pet.spec.ts`), never numbered —
   numbering implies order dependence that must not exist.
 
 ## Hygiene
 
 - No `test.only` (lint error; CI also forbids it). No `test.skip`:
   use `test.fixme` with a written reason and the condition that
-  re-enables it, as in `tests/auth.spec.js`.
+  re-enables it, as in `tests/auth.spec.ts`.
 - No `console.log` in committed code (lint error).
 - Lint and format gates pass before push: `npm run lint`,
   `npm run format`.

@@ -5,7 +5,7 @@
 | Layer           | Location        | Responsibility                                                                                                                            |
 | --------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | Tests           | `tests/`        | Behaviour and assertions only. No URLs, no payload literals, no HTTP details.                                                             |
-| Fixtures        | `src/fixtures/` | Inject Service Objects and cleanup tracking into every test.                                                                              |
+| Fixtures        | `src/fixtures/` | Typed fixtures (`ApiFixtures`) injecting Service Objects and cleanup tracking into every test.                                            |
 | Service Objects | `src/api/`      | One class per resource (`PetApi`, `StoreApi`, `UserApi`) over `BaseApi`. Owns paths, verbs, form/JSON encoding, and the `api_key` header. |
 | Data            | `src/data/`     | Factories returning unique payloads per call. No secrets.                                                                                 |
 | Config          | `src/config/`   | Environment profiles (dev/qa/staging/prod), `.env` loading, validation.                                                                   |
@@ -54,6 +54,6 @@ JUnit/JSON results as artifacts on every run.
 `.github/workflows/api-tests.yml` runs lint, format check, and the suite
 on pushes and pull requests to `main`, and manually via workflow
 dispatch with an environment-profile choice. The suite is API-only, so
-CI does not download Playwright browsers. CodeQL analyses the JavaScript
+CI does not download Playwright browsers. CodeQL analyses the TypeScript
 on push/PR and weekly; Dependabot keeps npm and Actions dependencies
 current.
