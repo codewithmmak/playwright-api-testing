@@ -8,7 +8,8 @@ A Playwright API testing framework for REST API automation and
 contract testing, built with [Playwright Test](https://playwright.dev/)
 and demonstrated against the [Swagger Petstore](https://petstore.swagger.io/)
 API. JavaScript today, with a TypeScript migration in progress
-(Phase 0 toolchain and Phase 1 types/config landed; see the architect review).
+(Phase 0 toolchain, Phase 1 types/config, and Phase 2 api/data/utils
+landed; fixtures and tests convert next — see the architect review).
 
 It is structured the way a production test-automation project should be:
 a **Service Object Model** (the API equivalent of the Page Object Model),
@@ -147,13 +148,13 @@ wins. Image upload (tests 16–17) pins another verified behaviour: the
 demo does not validate pet existence or file presence on upload (both
 return 200 and the pet's `photoUrls` are unchanged); only a
 non-integer pet ID is rejected, with 404. See `tests/auth.spec.js`
-and `src/data/factories.js`.
+and `src/data/factories.ts`.
 
 ## Schema contracts
 
 Response bodies are validated against JSON Schemas in `src/schemas/`
 (Pet, Order, User, ApiResponse, inventory map) by a dependency-free
-validator (`src/utils/schemaValidator.js`) supporting a documented
+validator (`src/utils/schemaValidator.ts`) supporting a documented
 draft-07 subset; unsupported keywords throw rather than silently pass.
 Schemas pin the verified live contract, including deviations recorded
 in each schema's description, and `additionalProperties: false` makes
@@ -170,13 +171,13 @@ tests/                    behaviour only, tagged, data-independent
   contract.spec.js        schema validator can fail (1 test, offline)
   auth.spec.js            authorization known-gap (1 fixme)
 src/
-  api/                    Service Objects: BaseApi, PetApi, StoreApi, UserApi
-  config/                 environment profiles, env loading, validation
-  data/                   factories: unique payloads, no secrets
+  api/                    Service Objects (TypeScript): BaseApi, Pet/Store/UserApi
+  config/                 environment profiles, env loading, validation (TypeScript)
+  data/                   factories (TypeScript): unique payloads, no secrets
   fixtures/               Service Objects + cleanup injected into tests
   schemas/                JSON Schema response contracts
   types/                  TypeScript interfaces mirroring the schemas
-  utils/                  schema validator, contract assertions, polling
+  utils/                  schema validator, contract assertions, polling (TypeScript)
 docs/                     architecture review, architecture, standards, ADRs
 .github/                  Actions workflows, Dependabot, issue/PR templates
 playwright.config.js      API-only project, reporters, CI-aware settings

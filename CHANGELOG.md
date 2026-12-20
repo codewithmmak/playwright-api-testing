@@ -6,7 +6,7 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Phase 3 (TypeScript migration) Phases 0–1. No test behaviour
+Phase 3 (TypeScript migration) Phases 0–2. No test behaviour
 change; the suite is still 17 active tests + 1 `test.fixme`.
 
 ### Added
@@ -27,6 +27,13 @@ change; the suite is still 17 active tests + 1 `test.fixme`.
   profiles, `Readonly<AppConfig>`, runtime env validation unchanged).
   Schema exports are asserted to the `JsonSchema` subset type.
   `any`/`ts-ignore` count stays 0.
+- Phase 2 api + data + utils: `src/api/` Service Objects converted
+  with generic `ApiResult<T>` returns and `ApiKeyOption` auth selection
+  (the single body cast is contained in `BaseApi`; schema assertions
+  remain the runtime contract guard), `src/data/factories.ts` typed
+  payload factories, and `src/utils/` schema validator/assertions typed
+  against `JsonSchema` and the resource interfaces. Fixtures and tests
+  remain JavaScript until Phase 3. `any`/`ts-ignore` count stays 0.
 
 ### Changed
 

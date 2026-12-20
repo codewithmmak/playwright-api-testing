@@ -30,7 +30,7 @@ Options considered:
 Option 2. Contracts live as JSON Schema files in `src/schemas/`
 (Pet, Order, User, ApiResponse, inventory), each recording in its
 `description` how it was verified against the live instance and which
-deviations it pins. `src/utils/schemaValidator.js` supports `type`,
+deviations it pins. `src/utils/schemaValidator.ts` supports `type`,
 `required`, `properties`, `additionalProperties` (boolean or schema),
 `items`, `enum`, `pattern`, `minimum`, and `minLength` — and **throws
 on any other keyword**, so a schema can never claim a check that does
