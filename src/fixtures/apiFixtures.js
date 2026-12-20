@@ -9,7 +9,8 @@ const { UserApi } = require('../api/userApi');
 /**
  * Shared fixtures: Service Objects wired to Playwright's request context,
  * plus cleanup tracking. A test registers every resource it creates with
- * trackPet/trackUser and the fixture deletes leftovers after the test,
+ * trackPet/trackUser/trackOrder and the fixture deletes leftovers after
+ * the test,
  * pass or fail, so the shared Petstore instance is left as found.
  * Cleanup failures are ignored: the resource may already be deleted by
  * the test itself, and cleanup must never mask the real result.
@@ -31,13 +32,19 @@ const test = base.test.extend({
     await use(new UserApi(request, config));
   },
 
-  cleanup: async ({ petApi, userApi }, use) => {
+  cleanup: async ({ petApi, storeApi, userApi }, use) => {
     const petIds = [];
     const usernames = [];
+    const orderIds = [];
     await use({
       trackPet: (petId) => petIds.push(petId),
       trackUser: (username) => usernames.push(username),
+      trackOrder: (orderId) => orderIds.push(orderId),
     });
+    // Orders first: an order references its pet.
+    for (const orderId of orderIds) {
+      await storeApi.deleteOrder(orderId).catch(() => {});
+    }
     for (const petId of petIds) {
       await petApi.deletePet(petId).catch(() => {});
     }

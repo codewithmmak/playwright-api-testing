@@ -2,7 +2,7 @@
 
 const { test, expect } = require('../src/fixtures/apiFixtures');
 const { makePet, uniqueId } = require('../src/data/factories');
-const { expectPetShape, pollUntil } = require('../src/utils/assertions');
+const { expectApiResponseShape, expectPetShape, pollUntil } = require('../src/utils/assertions');
 
 test.describe('Pet endpoints', () => {
   test(
@@ -133,6 +133,7 @@ test.describe('Pet endpoints', () => {
       // (PETSTORE_API_KEY; `special-key` on the public demo).
       const deleted = await petApi.deletePet(payload.id);
       expect(deleted.status).toBe(200);
+      expectApiResponseShape(deleted.body);
 
       await pollUntil(async () => {
         const { status } = await petApi.getPetById(payload.id);

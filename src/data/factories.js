@@ -59,4 +59,35 @@ function makeUser(overrides = {}) {
   };
 }
 
-module.exports = { makePet, makeUser, uniqueId, uniqueUsername, PET_STATUSES };
+const ORDER_STATUSES = ['placed', 'approved', 'delivered'];
+
+/**
+ * Order payload. The ID is a large unique value, not a small integer:
+ * the spec note restricts order delete to IDs below 1000, but that
+ * range is shared by every user of the public demo and collisions are
+ * guaranteed. Verified live 2026-12-20: the public instance accepts,
+ * returns, and deletes orders with large unique IDs, so uniqueness
+ * (and therefore data independence and cleanup) wins over the note.
+ * Pass petId of a pet the test created.
+ */
+function makeOrder(overrides = {}) {
+  return {
+    id: uniqueId(),
+    petId: uniqueId(),
+    quantity: faker.number.int({ min: 1, max: 5 }),
+    shipDate: faker.date.soon({ days: 7 }).toISOString(),
+    status: 'placed',
+    complete: false,
+    ...overrides,
+  };
+}
+
+module.exports = {
+  makePet,
+  makeUser,
+  makeOrder,
+  uniqueId,
+  uniqueUsername,
+  PET_STATUSES,
+  ORDER_STATUSES,
+};

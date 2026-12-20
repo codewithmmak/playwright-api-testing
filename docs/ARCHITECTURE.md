@@ -9,7 +9,8 @@
 | Service Objects | `src/api/`      | One class per resource (`PetApi`, `StoreApi`, `UserApi`) over `BaseApi`. Owns paths, verbs, form/JSON encoding, and the `api_key` header. |
 | Data            | `src/data/`     | Factories returning unique payloads per call. No secrets.                                                                                 |
 | Config          | `src/config/`   | Environment profiles (dev/qa/staging/prod), `.env` loading, validation.                                                                   |
-| Utils           | `src/utils/`    | Contract-shape assertions and read-after-write polling.                                                                                   |
+| Schemas         | `src/schemas/`  | JSON Schema response contracts (Pet, Order, User, ApiResponse, inventory).                                                                |
+| Utils           | `src/utils/`    | Schema validator, contract assertions, and read-after-write polling.                                                                      |
 
 Dependency direction is one-way: tests → fixtures → api/data/config.
 `src/` never imports from `tests/`.
