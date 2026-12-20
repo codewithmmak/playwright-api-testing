@@ -15,12 +15,19 @@ behaviour change; the suite is still 17 active tests + 1 `test.fixme`.
   typescript-eslint 8.76 declares TypeScript `>=4.8.4 <6.1.0`),
   `typescript-eslint`, `@types/node` (Node 22), strict `tsconfig.json`
   (CommonJS retained, `noEmit` — Playwright transpiles natively),
-  `npm run typecheck`, ESLint TypeScript block (`no-explicit-any` and
-  `ban-ts-comment` as errors), and a Renovate rule holding TypeScript
-  below 6.1 until typescript-eslint supports it.
+  `npm run typecheck`, and ESLint TypeScript block (`no-explicit-any` and
+  `ban-ts-comment` as errors).
 - `src/schemas/index.ts` — first converted file, proving mixed
   JS -> TS imports and JSON module imports under Playwright before the
   remaining layers convert in later phases.
+
+### Changed
+
+- Dependency updates consolidated on Dependabot: grouped weekly npm and
+  GitHub Actions updates, with ignore rules holding TypeScript below 6.1
+  (until typescript-eslint supports it) and `@types/node` on the Node 22
+  line matching CI. `renovate.json` removed — running both bots produced
+  duplicate update PRs.
 
 ## [2.2.0] - 2026-12-20
 

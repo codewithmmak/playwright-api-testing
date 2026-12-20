@@ -9,6 +9,22 @@ updates:
     labels: [dependencies]
     commit-message:
       prefix: chore(deps)
+    ignore:
+      # typescript-eslint 8.76 declares TypeScript >=4.8.4 <6.1.0.
+      # Remove this ignore when typescript-eslint supports TS >= 6.1.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      # Types must match the CI Node runtime (22). Raise with CI Node.
+      - dependency-name: '@types/node'
+        versions: ['>=23']
+    groups:
+      playwright:
+        patterns: ['@playwright/*', 'playwright*']
+      eslint:
+        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', '@typescript-eslint/*']
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
@@ -19,3 +35,6 @@ updates:
     labels: [dependencies, ci]
     commit-message:
       prefix: chore(ci)
+    groups:
+      actions:
+        patterns: ['*']
