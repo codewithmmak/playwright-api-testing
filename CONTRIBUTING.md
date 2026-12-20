@@ -22,7 +22,7 @@ suite is API-only. Recommended VS Code extensions are listed in
 
 1. Open an issue first for anything beyond a small fix (templates are
    provided; blank issues are disabled so reports carry evidence).
-2. Branch from `master`: `feat/<short-name>`, `fix/<short-name>`, or
+2. Branch from `main`: `feat/<short-name>`, `fix/<short-name>`, or
    `docs/<short-name>`.
 3. Make the change, run the gates below, and open a pull request using
    the template. Link the issue (`Closes #123`).

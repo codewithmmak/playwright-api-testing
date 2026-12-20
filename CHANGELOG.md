@@ -23,6 +23,10 @@ behaviour change; the suite is still 17 active tests + 1 `test.fixme`.
 
 ### Changed
 
+- Visibility and documentation fixes: README keyword hero and current
+  tech-stack versions (Playwright Test 1.66, TypeScript migration status),
+  `master` references updated to the renamed default branch `main`
+  (README, architecture doc, CONTRIBUTING, issue-template links).
 - Dependency updates consolidated on Dependabot: grouped weekly npm and
   GitHub Actions updates, with ignore rules holding TypeScript below 6.1
   (until typescript-eslint supports it) and `@types/node` on the Node 22

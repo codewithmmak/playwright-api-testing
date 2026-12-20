@@ -4,9 +4,11 @@
 [![CodeQL](https://github.com/codewithmmak/playwright-api-testing/actions/workflows/codeql.yml/badge.svg)](https://github.com/codewithmmak/playwright-api-testing/actions/workflows/codeql.yml)
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
 
-An industry-standard API test automation framework built with
-[Playwright Test](https://playwright.dev/) and JavaScript, demonstrated
-against the [Swagger Petstore](https://petstore.swagger.io/) API.
+A Playwright API testing framework for REST API automation and
+contract testing, built with [Playwright Test](https://playwright.dev/)
+and demonstrated against the [Swagger Petstore](https://petstore.swagger.io/)
+API. JavaScript today, with a TypeScript migration in progress
+(Phase 0 toolchain landed; see the architect review).
 
 It is structured the way a production test-automation project should be:
 a **Service Object Model** (the API equivalent of the Page Object Model),
@@ -36,10 +38,24 @@ produced this structure is recorded in
 - ESLint flat config + Prettier gates, CodeQL, Dependabot
 - API-only Playwright project: no browser download needed to run
 
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+  Tests[tests/ tagged specs] --> Fixtures[src/fixtures cleanup + injection]
+  Fixtures --> API[src/api Service Objects]
+  Tests --> Data[src/data factories]
+  API --> Config[src/config env profiles]
+  API --> Petstore[(Swagger Petstore API)]
+  Tests --> Schemas[src/schemas JSON Schema contracts]
+  Schemas --> Validator[src/utils schema validator]
+```
+
 ## Tech stack
 
 - Node.js 20+ (CI uses Node 22)
-- Playwright Test 1.65 (API request context)
+- Playwright Test 1.66 (API request context)
+- TypeScript 6.0 toolchain (strict, typecheck-only; migration in progress)
 - Faker for dynamic payloads, dotenv + cross-env for configuration
 - ESLint 10 (flat config) + Prettier
 
@@ -176,9 +192,9 @@ JUnit/JSON results as artifacts on every run.
 ## CI
 
 [GitHub Actions](.github/workflows/api-tests.yml) runs lint, format
-check, typecheck, and the suite on pushes and pull requests to `master`, and can be
+check, typecheck, and the suite on pushes and pull requests to `main`, and can be
 dispatched manually with an environment-profile choice. CodeQL analyses
-the JavaScript, and Dependabot keeps npm and Actions dependencies
+the JavaScript/TypeScript, and Dependabot keeps npm and Actions dependencies
 current.
 
 ## Documentation
