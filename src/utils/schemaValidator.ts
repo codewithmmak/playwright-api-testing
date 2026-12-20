@@ -1,6 +1,5 @@
-'use strict';
-
-const { expect } = require('@playwright/test');
+import { expect } from '@playwright/test';
+import type { JsonSchema } from '../types';
 
 /**
  * Minimal JSON Schema (draft-07 subset) validator for response contract
@@ -30,7 +29,7 @@ const SUPPORTED = new Set([
   'minLength',
 ]);
 
-function typeOf(value) {
+function typeOf(value: unknown): string {
   if (Array.isArray(value)) {
     return 'array';
   }
@@ -40,7 +39,7 @@ function typeOf(value) {
   return typeof value;
 }
 
-function matchesType(type, value) {
+function matchesType(type: NonNullable<JsonSchema['type']>, value: unknown): boolean {
   if (type === 'integer') {
     return typeof value === 'number' && Number.isInteger(value);
   }
@@ -50,22 +49,26 @@ function matchesType(type, value) {
   return typeOf(value) === type;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeOf(value) === 'object';
+}
+
 /**
  * Validate `value` against `schema`.
  * Returns an array of human-readable error strings (empty when valid),
  * each prefixed with the JSON path of the offending value.
  */
-function validateSchema(schema, value, path = '$') {
+export function validateSchema(schema: JsonSchema, value: unknown, path = '$'): string[] {
   for (const keyword of Object.keys(schema)) {
     if (!SUPPORTED.has(keyword)) {
       throw new Error(
         `Unsupported JSON Schema keyword "${keyword}" at ${path}. ` +
-          'Extend src/utils/schemaValidator.js (with tests) or remove it from the schema.'
+          'Extend src/utils/schemaValidator.ts (with tests) or remove it from the schema.'
       );
     }
   }
 
-  const errors = [];
+  const errors: string[] = [];
 
   if (schema.enum && !schema.enum.includes(value)) {
     errors.push(
@@ -91,13 +94,14 @@ function validateSchema(schema, value, path = '$') {
     errors.push(`${path}: expected >= ${schema.minimum}, got ${value}`);
   }
 
-  if (Array.isArray(value) && schema.items) {
-    value.forEach((item, index) => {
-      errors.push(...validateSchema(schema.items, item, `${path}[${index}]`));
+  const items = schema.items;
+  if (Array.isArray(value) && items) {
+    value.forEach((item: unknown, index: number) => {
+      errors.push(...validateSchema(items, item, `${path}[${index}]`));
     });
   }
 
-  if (typeOf(value) === 'object') {
+  if (isRecord(value)) {
     const properties = schema.properties || {};
     for (const key of schema.required || []) {
       if (!(key in value)) {
@@ -105,8 +109,9 @@ function validateSchema(schema, value, path = '$') {
       }
     }
     for (const [key, propertyValue] of Object.entries(value)) {
-      if (key in properties) {
-        errors.push(...validateSchema(properties[key], propertyValue, `${path}.${key}`));
+      const propertySchema = properties[key];
+      if (propertySchema) {
+        errors.push(...validateSchema(propertySchema, propertyValue, `${path}.${key}`));
       } else if (schema.additionalProperties === false) {
         errors.push(`${path}: unexpected additional property "${key}"`);
       } else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
@@ -121,9 +126,11 @@ function validateSchema(schema, value, path = '$') {
 }
 
 /** Assert a response body satisfies its contract schema. */
-function expectSchema(schema, value, label = schema.title || 'response') {
+export function expectSchema(
+  schema: JsonSchema,
+  value: unknown,
+  label: string = schema.title || 'response'
+): void {
   const errors = validateSchema(schema, value);
   expect(errors, `${label} contract violations:\n${errors.join('\n')}`).toEqual([]);
 }
-
-module.exports = { validateSchema, expectSchema };

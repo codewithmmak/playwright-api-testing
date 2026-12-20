@@ -1,38 +1,40 @@
-'use strict';
-
-const { expectSchema } = require('./schemaValidator');
-const {
-  petSchema,
-  orderSchema,
-  userSchema,
-  apiResponseSchema,
-  inventorySchema,
-} = require('../schemas');
+import { expectSchema } from './schemaValidator';
+import { petSchema, orderSchema, userSchema, apiResponseSchema, inventorySchema } from '../schemas';
+import type { ApiResponse, Inventory, Order, Pet, User } from '../types';
 
 /**
  * Contract assertions: each response body is validated against its JSON
  * Schema in src/schemas/ (status + schema + behaviour, never status
  * alone). Schemas pin the verified live contract, including documented
  * spec deviations. See docs/TESTING_STANDARDS.md.
+ *
+ * The parameter types are the compile-time interface mirrors; the
+ * runtime schema check is what actually guards against contract drift
+ * in live responses (whose bodies arrive as the ApiResult<T> claim).
  */
-function expectPetShape(pet) {
+export function expectPetShape(pet: Pet): void {
   expectSchema(petSchema, pet, 'Pet');
 }
 
-function expectOrderShape(order) {
+export function expectOrderShape(order: Order): void {
   expectSchema(orderSchema, order, 'Order');
 }
 
-function expectUserShape(user) {
+export function expectUserShape(user: User): void {
   expectSchema(userSchema, user, 'User');
 }
 
-function expectApiResponseShape(body) {
+export function expectApiResponseShape(body: ApiResponse): void {
   expectSchema(apiResponseSchema, body, 'ApiResponse');
 }
 
-function expectInventoryShape(body) {
+export function expectInventoryShape(body: Inventory): void {
   expectSchema(inventorySchema, body, 'Inventory');
+}
+
+export interface PollOptions {
+  timeoutMs?: number;
+  intervalMs?: number;
 }
 
 /**
@@ -41,9 +43,12 @@ function expectInventoryShape(body) {
  * so read-after-write assertions poll briefly instead of assuming
  * immediate visibility. The last assertion error is rethrown on timeout.
  */
-async function pollUntil(check, { timeoutMs = 10000, intervalMs = 500 } = {}) {
+export async function pollUntil<T>(
+  check: () => Promise<T>,
+  { timeoutMs = 10000, intervalMs = 500 }: PollOptions = {}
+): Promise<T> {
   const deadline = Date.now() + timeoutMs;
-  let lastError;
+  let lastError: unknown;
   for (;;) {
     try {
       return await check();
@@ -56,12 +61,3 @@ async function pollUntil(check, { timeoutMs = 10000, intervalMs = 500 } = {}) {
     }
   }
 }
-
-module.exports = {
-  expectPetShape,
-  expectOrderShape,
-  expectUserShape,
-  expectApiResponseShape,
-  expectInventoryShape,
-  pollUntil,
-};

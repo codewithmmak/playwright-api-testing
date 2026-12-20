@@ -2,7 +2,7 @@
  * Compile-time mirrors of the JSON Schema contracts in src/schemas/.
  *
  * The schemas remain the runtime contract (validated against live
- * responses by src/utils/schemaValidator.js); these interfaces are the
+ * responses by src/utils/schemaValidator.ts); these interfaces are the
  * compile-time mirror used by config, factories, and Service Objects
  * as the TypeScript migration proceeds. A schema change must update
  * the matching interface in the same PR, and vice versa — see
@@ -116,7 +116,7 @@ export type ApiKeyOption = 'none' | 'required' | (string & {}) | undefined;
 // --- JSON Schema subset -------------------------------------------------------
 
 /**
- * The draft-07 subset src/utils/schemaValidator.js supports. Unsupported
+ * The draft-07 subset src/utils/schemaValidator.ts supports. Unsupported
  * keywords throw at runtime instead of silently passing; this type
  * keeps schema files inside the supported subset at compile time.
  */

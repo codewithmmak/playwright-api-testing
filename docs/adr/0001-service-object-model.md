@@ -17,7 +17,7 @@ Adopt the Service Object Model, the API equivalent of POM:
 - One class per API resource (`PetApi`, `StoreApi`, `UserApi`) over a
   shared `BaseApi` that owns auth-header handling and response
   normalisation (`{ status, ok, headers, body }`).
-- Payloads move to a separate data layer (`src/data/factories.js`).
+- Payloads move to a separate data layer (`src/data/factories.ts`).
 - Fixtures inject Service Objects and cleanup tracking into tests.
 - Tests contain behaviour and assertions only.
 

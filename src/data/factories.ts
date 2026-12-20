@@ -1,6 +1,6 @@
-'use strict';
-
-const { faker } = require('@faker-js/faker');
+import { faker } from '@faker-js/faker';
+import type { Order, OrderStatus, Pet, PetStatus, User } from '../types';
+import type { PetImageUpload } from '../api/petApi';
 
 /**
  * Test-data factories: the separate data layer.
@@ -20,19 +20,19 @@ let sequence = 0;
  * Petstore's int64 IDs: epoch seconds (10 digits) + per-process sequence
  * and randomness (5 digits).
  */
-function uniqueId() {
+export function uniqueId(): number {
   sequence = (sequence + 1) % 100;
   const suffix = sequence * 1000 + faker.number.int({ min: 0, max: 999 });
   return Number(`${Math.floor(Date.now() / 1000)}${String(suffix).padStart(5, '0')}`);
 }
 
-function uniqueUsername() {
+export function uniqueUsername(): string {
   return `qa_${Date.now().toString(36)}_${faker.string.alphanumeric(8).toLowerCase()}`;
 }
 
-const PET_STATUSES = ['available', 'pending', 'sold'];
+export const PET_STATUSES: readonly PetStatus[] = ['available', 'pending', 'sold'];
 
-function makePet(overrides = {}) {
+export function makePet(overrides: Partial<Pet> = {}): Pet {
   return {
     id: uniqueId(),
     category: { id: faker.number.int({ min: 1, max: 100 }), name: faker.animal.type() },
@@ -44,7 +44,7 @@ function makePet(overrides = {}) {
   };
 }
 
-function makeUser(overrides = {}) {
+export function makeUser(overrides: Partial<User> = {}): User {
   return {
     id: uniqueId(),
     username: uniqueUsername(),
@@ -69,7 +69,7 @@ const ONE_PIXEL_PNG_BASE64 =
  * file name per call so the echoed ApiResponse message can be asserted
  * exactly, plus the in-memory PNG as a Playwright file part.
  */
-function makePetImage(overrides = {}) {
+export function makePetImage(overrides: Partial<PetImageUpload> = {}): PetImageUpload {
   const token = `${Date.now().toString(36)}-${faker.string.alphanumeric(6).toLowerCase()}`;
   return {
     additionalMetadata: `qa-upload-${token}`,
@@ -82,7 +82,7 @@ function makePetImage(overrides = {}) {
   };
 }
 
-const ORDER_STATUSES = ['placed', 'approved', 'delivered'];
+export const ORDER_STATUSES: readonly OrderStatus[] = ['placed', 'approved', 'delivered'];
 
 /**
  * Order payload. The ID is a large unique value, not a small integer:
@@ -93,7 +93,7 @@ const ORDER_STATUSES = ['placed', 'approved', 'delivered'];
  * (and therefore data independence and cleanup) wins over the note.
  * Pass petId of a pet the test created.
  */
-function makeOrder(overrides = {}) {
+export function makeOrder(overrides: Partial<Order> = {}): Order {
   return {
     id: uniqueId(),
     petId: uniqueId(),
@@ -104,14 +104,3 @@ function makeOrder(overrides = {}) {
     ...overrides,
   };
 }
-
-module.exports = {
-  makePet,
-  makeUser,
-  makeOrder,
-  makePetImage,
-  uniqueId,
-  uniqueUsername,
-  PET_STATUSES,
-  ORDER_STATUSES,
-};

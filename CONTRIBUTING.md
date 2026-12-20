@@ -39,7 +39,7 @@ practice:
 
 1. Add or extend the Service Object in `src/api/` if the endpoint is new.
    Tests never build URLs or call `request` directly.
-2. Add factory support in `src/data/factories.js` if a new payload shape
+2. Add factory support in `src/data/factories.ts` if a new payload shape
    is needed. Data must be unique per run; no secrets in test data.
 3. Write the test in the area spec (`tests/pet.spec.js`,
    `tests/store.spec.js`, `tests/user.spec.js`), tagged with priority,
