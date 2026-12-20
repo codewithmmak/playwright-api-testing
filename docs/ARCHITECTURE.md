@@ -51,7 +51,7 @@ JUnit/JSON results as artifacts on every run.
 ## CI
 
 `.github/workflows/api-tests.yml` runs lint, format check, and the suite
-on pushes and pull requests to `master`, and manually via workflow
+on pushes and pull requests to `main`, and manually via workflow
 dispatch with an environment-profile choice. The suite is API-only, so
 CI does not download Playwright browsers. CodeQL analyses the JavaScript
 on push/PR and weekly; Dependabot keeps npm and Actions dependencies
