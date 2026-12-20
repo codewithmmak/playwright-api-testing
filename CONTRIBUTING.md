@@ -41,8 +41,8 @@ practice:
    Tests never build URLs or call `request` directly.
 2. Add factory support in `src/data/factories.ts` if a new payload shape
    is needed. Data must be unique per run; no secrets in test data.
-3. Write the test in the area spec (`tests/pet.spec.js`,
-   `tests/store.spec.js`, `tests/user.spec.js`), tagged with priority,
+3. Write the test in the area spec (`tests/pet.spec.ts`,
+   `tests/store.spec.ts`, `tests/user.spec.ts`), tagged with priority,
    area, and `@negative`/`@auth` where relevant.
 4. Register created resources with `cleanup.trackPet/trackUser` so the
    shared Petstore instance is left as found.

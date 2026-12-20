@@ -66,8 +66,8 @@ module.exports = [
     },
   },
   // Scope the typescript-eslint set to .ts files only: unscoped, its
-  // base config also lints the remaining .js layers (e.g. banning the
-  // require() calls CommonJS files legitimately use mid-migration).
+  // base config would also lint this config file (the one remaining
+  // .js file), banning the require() calls it legitimately uses.
   ...tseslint.configs.recommended.map((config) => ({
     ...config,
     files: ['**/*.ts'],

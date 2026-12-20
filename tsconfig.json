@@ -1,7 +1,5 @@
 {
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": false,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "lib": ["ES2022"],
@@ -14,5 +12,5 @@
     "types": ["node"]
   },
   "exclude": ["node_modules", "playwright-report", "test-results", "coverage"],
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "playwright.config.ts"]
 }

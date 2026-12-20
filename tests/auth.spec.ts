@@ -1,7 +1,5 @@
-'use strict';
-
-const { test, expect } = require('../src/fixtures/apiFixtures');
-const { makePet } = require('../src/data/factories');
+import { test, expect } from '../src/fixtures/apiFixtures';
+import { makePet } from '../src/data/factories';
 
 test.describe('Authorization filter (known gap)', () => {
   // KNOWN GAP — not counted in the 10 active tests.

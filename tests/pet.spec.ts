@@ -1,8 +1,7 @@
-'use strict';
-
-const { test, expect } = require('../src/fixtures/apiFixtures');
-const { makePet, makePetImage, uniqueId } = require('../src/data/factories');
-const { expectApiResponseShape, expectPetShape, pollUntil } = require('../src/utils/assertions');
+import { test, expect } from '../src/fixtures/apiFixtures';
+import { makePet, makePetImage, uniqueId } from '../src/data/factories';
+import { expectApiResponseShape, expectPetShape, pollUntil } from '../src/utils/assertions';
+import type { Pet } from '../src/types';
 
 test.describe('Pet endpoints', () => {
   test(
@@ -19,7 +18,7 @@ test.describe('Pet endpoints', () => {
       expect(body.id).toBe(payload.id);
       expect(body.name).toBe(payload.name);
       expect(body.status).toBe('available');
-      expect(body.category.name).toBe(payload.category.name);
+      expect(body.category?.name).toBe(payload.category?.name);
     }
   );
 
@@ -54,7 +53,11 @@ test.describe('Pet endpoints', () => {
       cleanup.trackPet(payload.id);
       expect((await petApi.createPet(payload)).status).toBe(200);
 
-      const updatedPayload = { ...payload, name: `${payload.name}-updated`, status: 'pending' };
+      const updatedPayload: Pet = {
+        ...payload,
+        name: `${payload.name}-updated`,
+        status: 'pending',
+      };
       const updated = await petApi.updatePet(updatedPayload);
       expect(updated.status).toBe(200);
       expect(updated.body.name).toBe(updatedPayload.name);

@@ -7,9 +7,9 @@
 A Playwright API testing framework for REST API automation and
 contract testing, built with [Playwright Test](https://playwright.dev/)
 and demonstrated against the [Swagger Petstore](https://petstore.swagger.io/)
-API. JavaScript today, with a TypeScript migration in progress
-(Phase 0 toolchain, Phase 1 types/config, and Phase 2 api/data/utils
-landed; fixtures and tests convert next — see the architect review).
+API. Written in TypeScript (strict, typecheck-only — Playwright
+transpiles natively); the phased migration's final hardening and
+v3.0.0 release are next — see the architect review.
 
 It is structured the way a production test-automation project should be:
 a **Service Object Model** (the API equivalent of the Page Object Model),
@@ -56,7 +56,7 @@ flowchart LR
 
 - Node.js 20+ (CI uses Node 22)
 - Playwright Test 1.66 (API request context)
-- TypeScript 6.0 toolchain (strict, typecheck-only; migration in progress)
+- TypeScript 6.0 (strict, typecheck-only; CommonJS retained)
 - Faker for dynamic payloads, dotenv + cross-env for configuration
 - ESLint 10 (flat config) + Prettier
 
@@ -147,7 +147,7 @@ the instance accepts and deletes large unique IDs, so data independence
 wins. Image upload (tests 16–17) pins another verified behaviour: the
 demo does not validate pet existence or file presence on upload (both
 return 200 and the pet's `photoUrls` are unchanged); only a
-non-integer pet ID is rejected, with 404. See `tests/auth.spec.js`
+non-integer pet ID is rejected, with 404. See `tests/auth.spec.ts`
 and `src/data/factories.ts`.
 
 ## Schema contracts
@@ -165,22 +165,22 @@ Rationale: [ADR-0003](docs/adr/0003-schema-contracts-without-ajv.md).
 
 ```text
 tests/                    behaviour only, tagged, data-independent
-  pet.spec.js             pet endpoints incl. image upload (10 tests)
-  store.spec.js           store inventory + order lifecycle (5 tests)
-  user.spec.js            user lifecycle (1 test)
-  contract.spec.js        schema validator can fail (1 test, offline)
-  auth.spec.js            authorization known-gap (1 fixme)
+  pet.spec.ts             pet endpoints incl. image upload (10 tests)
+  store.spec.ts           store inventory + order lifecycle (5 tests)
+  user.spec.ts            user lifecycle (1 test)
+  contract.spec.ts        schema validator can fail (1 test, offline)
+  auth.spec.ts            authorization known-gap (1 fixme)
 src/
   api/                    Service Objects (TypeScript): BaseApi, Pet/Store/UserApi
   config/                 environment profiles, env loading, validation (TypeScript)
   data/                   factories (TypeScript): unique payloads, no secrets
-  fixtures/               Service Objects + cleanup injected into tests
+  fixtures/               typed fixtures: Service Objects + cleanup (TypeScript)
   schemas/                JSON Schema response contracts
   types/                  TypeScript interfaces mirroring the schemas
   utils/                  schema validator, contract assertions, polling (TypeScript)
 docs/                     architecture review, architecture, standards, ADRs
 .github/                  Actions workflows, Dependabot, issue/PR templates
-playwright.config.js      API-only project, reporters, CI-aware settings
+playwright.config.ts      API-only project, reporters, CI-aware settings
 ```
 
 ## Reports
@@ -196,7 +196,7 @@ JUnit/JSON results as artifacts on every run.
 [GitHub Actions](.github/workflows/api-tests.yml) runs lint, format
 check, typecheck, and the suite on pushes and pull requests to `main`, and can be
 dispatched manually with an environment-profile choice. CodeQL analyses
-the JavaScript/TypeScript, and Dependabot keeps npm and Actions dependencies
+the TypeScript, and Dependabot keeps npm and Actions dependencies
 current.
 
 ## Documentation

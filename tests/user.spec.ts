@@ -1,8 +1,6 @@
-'use strict';
-
-const { test, expect } = require('../src/fixtures/apiFixtures');
-const { makeUser } = require('../src/data/factories');
-const { expectApiResponseShape, expectUserShape, pollUntil } = require('../src/utils/assertions');
+import { test, expect } from '../src/fixtures/apiFixtures';
+import { makeUser } from '../src/data/factories';
+import { expectApiResponseShape, expectUserShape, pollUntil } from '../src/utils/assertions';
 
 test.describe('User endpoints', () => {
   test(
@@ -24,7 +22,7 @@ test.describe('User endpoints', () => {
       expect(fetched.body.username).toBe(payload.username);
       expect(fetched.body.email).toBe(payload.email);
 
-      const login = await userApi.login(payload.username, payload.password);
+      const login = await userApi.login(payload.username, payload.password ?? '');
       expect(login.status).toBe(200);
       expectApiResponseShape(login.body);
       expect(String(login.body.message)).toContain('logged in user session');

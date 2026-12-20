@@ -12,8 +12,8 @@ export class StoreApi extends BaseApi {
 
   /**
    * Create an order. The payload type is the documented contract;
-   * negative tests pass deliberately malformed payloads from JS specs
-   * (still unchecked until Phase 3) to pin the live rejection behaviour.
+   * the negative test passes a deliberately malformed payload via a
+   * documented cast through unknown to pin the live rejection.
    */
   createOrder(order: Order): Promise<ApiResult<Order>> {
     return this.post<Order>('store/order', { data: order });

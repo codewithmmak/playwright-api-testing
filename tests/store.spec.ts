@@ -1,13 +1,12 @@
-'use strict';
-
-const { test, expect } = require('../src/fixtures/apiFixtures');
-const { makeOrder, makePet, uniqueId } = require('../src/data/factories');
-const {
+import { test, expect } from '../src/fixtures/apiFixtures';
+import { makeOrder, makePet, uniqueId } from '../src/data/factories';
+import {
   expectApiResponseShape,
   expectInventoryShape,
   expectOrderShape,
   pollUntil,
-} = require('../src/utils/assertions');
+} from '../src/utils/assertions';
+import type { ApiResponse, Order } from '../src/types';
 
 test.describe('Store endpoints', () => {
   test(
@@ -76,7 +75,8 @@ test.describe('Store endpoints', () => {
       await pollUntil(async () => {
         const { status, body } = await storeApi.getOrderById(payload.id);
         expect(status).toBe(404);
-        expectApiResponseShape(body);
+        // Error path returns the ApiResponse envelope, not an Order.
+        expectApiResponseShape(body as unknown as ApiResponse);
       });
     }
   );
@@ -88,8 +88,10 @@ test.describe('Store endpoints', () => {
       const { status, body } = await storeApi.getOrderById(uniqueId());
 
       expect(status).toBe(404);
-      expectApiResponseShape(body);
-      expect(body.message).toContain('not found');
+      // Error path returns the ApiResponse envelope, not an Order.
+      const envelope = body as unknown as ApiResponse;
+      expectApiResponseShape(envelope);
+      expect(envelope.message).toContain('not found');
     }
   );
 
@@ -101,14 +103,19 @@ test.describe('Store endpoints', () => {
       // non-integer id/petId/quantity returns 500 ("something bad
       // happened") instead of a documented 400. Pin the actual
       // contract so a behaviour change is caught and reviewed.
-      const { status, body } = await storeApi.createOrder({
+      // Deliberately malformed payload: the cast through unknown is
+      // the documented negative-path escape hatch,
+      // so the live rejection behaviour stays pinned.
+      const malformed = {
         id: 'not-an-integer',
         petId: 'not-an-integer',
         quantity: 'two',
-      });
+      } as unknown as Order;
+      const { status, body } = await storeApi.createOrder(malformed);
 
       expect(status).toBe(500);
-      expectApiResponseShape(body);
+      // Error path returns the ApiResponse envelope, not an Order.
+      expectApiResponseShape(body as unknown as ApiResponse);
     }
   );
 });

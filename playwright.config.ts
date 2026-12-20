@@ -1,8 +1,5 @@
-'use strict';
-
-// @ts-check
-const { defineConfig } = require('@playwright/test');
-const { loadConfig } = require('./src/config');
+import { defineConfig } from '@playwright/test';
+import { loadConfig } from './src/config';
 
 const config = loadConfig();
 
@@ -13,7 +10,7 @@ const config = loadConfig();
  *
  * @see https://playwright.dev/docs/test-configuration
  */
-module.exports = defineConfig({
+export default defineConfig({
   testDir: './tests',
   timeout: 60 * 1000,
   expect: { timeout: 10000 },

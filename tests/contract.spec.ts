@@ -1,9 +1,7 @@
-'use strict';
-
-const { test, expect } = require('../src/fixtures/apiFixtures');
-const { makeOrder, makePet } = require('../src/data/factories');
-const { petSchema, orderSchema, apiResponseSchema } = require('../src/schemas');
-const { validateSchema } = require('../src/utils/schemaValidator');
+import { test, expect } from '../src/fixtures/apiFixtures';
+import { makeOrder, makePet } from '../src/data/factories';
+import { petSchema, orderSchema, apiResponseSchema } from '../src/schemas';
+import { validateSchema } from '../src/utils/schemaValidator';
 
 /**
  * The contract layer must be able to fail: a validator that accepts
@@ -18,7 +16,14 @@ test.describe('Schema contract validator', () => {
       expect(validateSchema(petSchema, makePet())).toEqual([]);
       expect(validateSchema(orderSchema, makeOrder())).toEqual([]);
 
-      const malformedPet = { ...makePet(), status: 'unknown-status', photoUrls: 'not-an-array' };
+      // Deliberately malformed: built as an untyped record so the
+      // validator (which takes unknown) is what rejects it, exactly
+      // as it would a drifted live response.
+      const malformedPet: Record<string, unknown> = {
+        ...makePet(),
+        status: 'unknown-status',
+        photoUrls: 'not-an-array',
+      };
       delete malformedPet.name;
       const petErrors = validateSchema(petSchema, malformedPet);
       expect(petErrors.join('\n')).toContain('missing required property "name"');

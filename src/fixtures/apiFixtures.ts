@@ -1,10 +1,29 @@
-'use strict';
+import { test as base, expect } from '@playwright/test';
+import { loadConfig } from '../config';
+import { PetApi } from '../api/petApi';
+import { StoreApi } from '../api/storeApi';
+import { UserApi } from '../api/userApi';
+import type { AppConfig } from '../types';
 
-const base = require('@playwright/test');
-const { loadConfig } = require('../config');
-const { PetApi } = require('../api/petApi');
-const { StoreApi } = require('../api/storeApi');
-const { UserApi } = require('../api/userApi');
+/** Registers created resources for post-test cleanup (see below). */
+export interface CleanupTracker {
+  trackPet: (petId: number) => void;
+  trackUser: (username: string) => void;
+  trackOrder: (orderId: number) => void;
+}
+
+/**
+ * Typed fixture surface injected into every spec. This is the
+ * highest-value typing in the suite: a renamed fixture or Service
+ * Object method now fails typecheck instead of a live run.
+ */
+export interface ApiFixtures {
+  config: Readonly<AppConfig>;
+  petApi: PetApi;
+  storeApi: StoreApi;
+  userApi: UserApi;
+  cleanup: CleanupTracker;
+}
 
 /**
  * Shared fixtures: Service Objects wired to Playwright's request context,
@@ -15,7 +34,7 @@ const { UserApi } = require('../api/userApi');
  * Cleanup failures are ignored: the resource may already be deleted by
  * the test itself, and cleanup must never mask the real result.
  */
-const test = base.test.extend({
+export const test = base.extend<ApiFixtures>({
   config: async ({}, use) => {
     await use(loadConfig());
   },
@@ -33,13 +52,19 @@ const test = base.test.extend({
   },
 
   cleanup: async ({ petApi, storeApi, userApi }, use) => {
-    const petIds = [];
-    const usernames = [];
-    const orderIds = [];
+    const petIds: number[] = [];
+    const usernames: string[] = [];
+    const orderIds: number[] = [];
     await use({
-      trackPet: (petId) => petIds.push(petId),
-      trackUser: (username) => usernames.push(username),
-      trackOrder: (orderId) => orderIds.push(orderId),
+      trackPet: (petId) => {
+        petIds.push(petId);
+      },
+      trackUser: (username) => {
+        usernames.push(username);
+      },
+      trackOrder: (orderId) => {
+        orderIds.push(orderId);
+      },
     });
     // Orders first: an order references its pet.
     for (const orderId of orderIds) {
@@ -54,4 +79,4 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { test, expect: base.expect };
+export { expect };
