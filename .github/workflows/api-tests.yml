@@ -1,1 +1,75 @@
-.
+name: API Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment profile to run against
+        type: choice
+        options: [dev, qa, staging, prod]
+        default: dev
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-tests:
+    name: Lint, format and API tests (${{ inputs.environment || 'dev' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TEST_ENV: ${{ inputs.environment || 'dev' }}
+      # Public Petstore demo key. Set the PETSTORE_API_KEY repository
+      # secret to override it for a real environment; never commit a
+      # real key. API_BASE_URL can likewise be set as a repo variable.
+      PETSTORE_API_KEY: ${{ secrets.PETSTORE_API_KEY || 'special-key' }}
+      API_BASE_URL: ${{ vars.API_BASE_URL }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # API-only suite: no Playwright browser download is required.
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format
+
+      - name: Run API tests
+        run: npm test
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ env.TEST_ENV }}
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Upload JUnit and JSON results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ env.TEST_ENV }}
+          path: |
+            test-results/junit-report.xml
+            test-results/results.json
+          retention-days: 14
