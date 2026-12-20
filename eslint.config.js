@@ -26,7 +26,7 @@ const restrictedSyntax = [
   },
   {
     selector: 'Literal[value=/petstore\\.swagger\\.io/]',
-    message: 'Base URLs belong in src/config/environments.js or API_BASE_URL, not in code.',
+    message: 'Base URLs belong in src/config/environments.ts or API_BASE_URL, not in code.',
   },
 ];
 
@@ -100,7 +100,7 @@ module.exports = [
   },
   {
     // The environment profiles are the one place the demo base URL lives.
-    files: ['src/config/environments.js'],
+    files: ['src/config/environments.ts'],
     rules: { 'no-restricted-syntax': 'off' },
   },
   prettier,
