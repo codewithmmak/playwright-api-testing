@@ -1,126 +1,160 @@
 # Playwright API Testing Framework
 
-A production-style API testing framework using Playwright Test and JavaScript.
+[![API Tests](https://github.com/codewithmmak/playwright-api-testing/actions/workflows/api-tests.yml/badge.svg)](https://github.com/codewithmmak/playwright-api-testing/actions/workflows/api-tests.yml)
+[![CodeQL](https://github.com/codewithmmak/playwright-api-testing/actions/workflows/codeql.yml/badge.svg)](https://github.com/codewithmmak/playwright-api-testing/actions/workflows/codeql.yml)
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+
+An industry-standard API test automation framework built with
+[Playwright Test](https://playwright.dev/) and JavaScript, demonstrated
+against the [Swagger Petstore](https://petstore.swagger.io/) API.
+
+It is structured the way a production test-automation project should be:
+a **Service Object Model** (the API equivalent of the Page Object Model),
+a **separate data layer**, **environment profiles** for dev/qa/staging/prod,
+**reporting** (HTML/JSON/JUnit with CI artifacts), **GitHub Actions** CI,
+and enforced **coding and security standards**. The architect review that
+produced this structure is recorded in
+[docs/ARCHITECTURE_REVIEW.md](docs/ARCHITECTURE_REVIEW.md).
 
 ## Highlights
 
-- Isolated test data lifecycle for create/read/update/delete scenarios
-- Environment-driven auth and base URL configuration
-- Stronger response contract assertions
-- Positive and negative API coverage
-- Lint and formatting quality gates
-- GitHub Actions CI workflow with report artifacts
+- Service Objects per resource (`PetApi`, `StoreApi`, `UserApi`) — tests
+  express behaviour, never URLs or HTTP mechanics
+- Data factories with unique IDs/usernames per run; every test creates
+  and cleans up its own data, order-independent and parallel-safe
+- Environment profiles (`TEST_ENV=dev|qa|staging|prod`) with
+  `API_BASE_URL` override; api key from the environment, never hard-coded
+- Authorization-filter coverage using the documented Petstore demo key
+  `special-key`, sent as the `api_key` header via `PETSTORE_API_KEY`
+- Tagged tests (`@smoke`, `@regression`, `@pet`, `@store`, `@user`,
+  `@auth`, `@negative`) for slice runs
+- ESLint flat config + Prettier gates, CodeQL, Dependabot
+- API-only Playwright project: no browser download needed to run
 
-## Tech Stack
+## Tech stack
 
-- Node.js 20+
-- Playwright Test
-- Faker for dynamic payloads
-- ESLint + Prettier
+- Node.js 20+ (CI uses Node 22)
+- Playwright Test 1.65 (API request context)
+- Faker for dynamic payloads, dotenv + cross-env for configuration
+- ESLint 10 (flat config) + Prettier
 
-## Setup
-
-1. Install dependencies:
-
-```bash
-npm install
-```
-
-2. Create a local environment file from the sample:
+## Quick start
 
 ```bash
-cp .env.example .env
+git clone https://github.com/codewithmmak/playwright-api-testing.git
+cd playwright-api-testing
+npm ci
+cp .env.example .env   # contains the public demo api key, special-key
+npm test
 ```
 
-3. Set valid values in `.env`:
+No browser install step is required: the suite is API-only.
 
-- `BASE_URL`
-- `BOOKER_USERNAME`
-- `BOOKER_PASSWORD`
+## Running tests
 
-## Run Commands
+| Command                   | What it runs                                   |
+| ------------------------- | ---------------------------------------------- |
+| `npm test`                | Full suite (default `dev` profile)             |
+| `npm run test:smoke`      | `@smoke` slice                                 |
+| `npm run test:regression` | `@regression` slice (all 10 active tests)      |
+| `npm run test:dev`        | Full suite, `dev` profile                      |
+| `npm run test:qa`         | Full suite, `qa` profile                       |
+| `npm run test:staging`    | Full suite, `staging` profile                  |
+| `npm run test:prod`       | Full suite, `prod` profile (see warning below) |
+| `npm run test:list`       | List tests without running them                |
+| `npm run test:report`     | Open the last HTML report                      |
+| `npm run lint`            | ESLint                                         |
+| `npm run format`          | Prettier check (`format:write` to apply)       |
 
-- Run full test suite: `npm test`
-- Run against dev profile: `npm run test:dev`
-- Run against qa profile: `npm run test:qa`
-- Run against staging profile: `npm run test:staging`
-- Run against prod profile: `npm run test:prod`
-- Run with headed mode: `npm run test:headed`
-- Open last HTML report: `npm run test:report`
-- CI-style run with line/junit/html reports: `npm run test:ci`
-- Lint checks: `npm run lint`
-- Fix lint issues: `npm run lint:fix`
-- Format checks: `npm run format`
-- Apply formatting: `npm run format:write`
-- Install local git hooks: `npm run hooks:install`
+Any slice also works directly, e.g. `npx playwright test --grep @auth`.
 
-## Environment Profiles
+## Environments and configuration
 
-The framework supports profile-based execution using `TEST_ENV`:
+| Variable           | Purpose                                                         |
+| ------------------ | --------------------------------------------------------------- |
+| `TEST_ENV`         | Profile: `dev` (default), `qa`, `staging`, `prod`               |
+| `API_BASE_URL`     | Overrides the profile base URL                                  |
+| `PETSTORE_API_KEY` | Sent as the `api_key` header; `special-key` for the public demo |
 
-- `dev` -> `.env.dev`
-- `qa` -> `.env.qa`
-- `staging` -> `.env.staging`
-- `prod` -> `.env.prod`
-- default fallback -> `.env`
+Profiles live in `src/config/environments.js`. Petstore has a single
+public instance, so all profiles currently resolve to
+`https://petstore.swagger.io/v2`; pointing the suite at a real
+environment is a configuration change only. Local values go in `.env` or
+`.env.<env>` (gitignored; start from `.env.example`). In CI, set
+`PETSTORE_API_KEY` as a repository secret and optionally `API_BASE_URL`
+as a repository variable.
 
-Sample templates are provided:
+> **Warning:** the suite creates and deletes data. Do not point the
+> `prod` profile at a real production system without explicit approval.
 
-- `.env.dev.example`
-- `.env.qa.example`
-- `.env.staging.example`
-- `.env.prod.example`
+## Test cases
 
-Create local env files by copying examples and replacing placeholders.
+10 active, unique, data-independent tests, plus 1 known-gap `test.fixme`:
 
-## Project Structure
+| #   | Test                                                               | Tags                   |
+| --- | ------------------------------------------------------------------ | ---------------------- |
+| 1   | `POST /pet` creates a pet and returns the full contract            | `@smoke @pet`          |
+| 2   | `GET /pet/{id}` with `api_key` returns the created pet             | `@smoke @pet @auth`    |
+| 3   | `PUT /pet` updates name/status, verified by GET                    | `@pet`                 |
+| 4   | `GET /pet/findByStatus` returns only pets with that status         | `@smoke @pet`          |
+| 5   | `GET /pet/{id}` for a non-existent pet returns 404                 | `@pet @negative`       |
+| 6   | `POST /pet/{id}` form update changes name/status, verified by GET  | `@pet`                 |
+| 7   | `DELETE /pet/{id}` with `api_key` removes the pet (auth filter)    | `@smoke @pet @auth`    |
+| 8   | `GET /pet/findByStatus` with an unknown status returns empty list  | `@pet @negative`       |
+| 9   | `GET /store/inventory` with `api_key` returns numeric counts       | `@smoke @store @auth`  |
+| 10  | User lifecycle: create, read, login, delete, then 404              | `@user`                |
+| —   | `DELETE /pet/{id}` with an invalid `api_key` is rejected (`fixme`) | `@pet @auth @negative` |
+
+The `fixme` case is a documented known gap, not a skipped failure: the
+spec marks `api_key` optional on delete and negative-path enforcement is
+not present on the public demo (verified live: an invalid key deleted
+successfully). Test 8 likewise pins a verified spec deviation: unknown
+status returns `200 []`, not the documented 400. See `tests/auth.spec.js`.
+
+## Project structure
 
 ```text
-tests/
-	support/
-		booking-api.js        # Shared helpers for auth and booking API actions
-	*.spec.js               # API test scenarios
-test-data/
-	booking-details.json    # Static payload sample
-playwright.config.js      # Test runner and reporting config
+tests/                    behaviour only, tagged, data-independent
+  pet.spec.js             pet endpoints (8 tests)
+  store.spec.js           store inventory (1 test)
+  user.spec.js            user lifecycle (1 test)
+  auth.spec.js            authorization known-gap (1 fixme)
+src/
+  api/                    Service Objects: BaseApi, PetApi, StoreApi, UserApi
+  config/                 environment profiles, env loading, validation
+  data/                   factories: unique payloads, no secrets
+  fixtures/               Service Objects + cleanup injected into tests
+  utils/                  contract assertions, read-after-write polling
+docs/                     architecture review, architecture, standards, ADRs
+.github/                  Actions workflows, Dependabot, issue/PR templates
+playwright.config.js      API-only project, reporters, CI-aware settings
 ```
 
-## Test Design Standards
+## Reports
 
-- Tests must not depend on hardcoded booking IDs.
-- Mutation tests (PUT/PATCH/DELETE) create their own booking first.
-- Auth credentials are loaded from environment variables only.
-- Tokens are not logged.
-- Assertions include status + schema/contract + relevant business behavior.
+Every run produces a list report on the console, an HTML report in
+`playwright-report/` (`npm run test:report` to open), JSON results in
+`test-results/results.json`, and JUnit XML in
+`test-results/junit-report.xml`. CI uploads the HTML report and the
+JUnit/JSON results as artifacts on every run.
 
 ## CI
 
-GitHub Actions workflow: `.github/workflows/api-tests.yml`
+[GitHub Actions](.github/workflows/api-tests.yml) runs lint, format
+check, and the suite on pushes and pull requests to `master`, and can be
+dispatched manually with an environment-profile choice. CodeQL analyses
+the JavaScript, and Dependabot keeps npm and Actions dependencies
+current.
 
-It performs:
+## Documentation
 
-- dependency install
-- browser install
-- lint check
-- format check
-- API tests in matrix: dev, qa, staging, prod
-- artifact upload for HTML and JUnit reports
+- [Architect review and phased plan](docs/ARCHITECTURE_REVIEW.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Testing standards](docs/TESTING_STANDARDS.md)
+- [Decision records](docs/adr/0001-service-object-model.md)
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
+  [Changelog](CHANGELOG.md)
 
-For each GitHub Environment (`dev`, `qa`, `staging`, `prod`), configure:
+## License
 
-- `BASE_URL` as an Environment Variable
-- `BOOKER_USERNAME`
-- `BOOKER_PASSWORD`
-
-## Framework Standardization Files
-
-- Steering: `.github/copilot-instructions.md`
-- Skill: `.github/skills/api-framework/SKILL.md`
-- Agent: `.github/agents/api-test-maintainer.agent.md`
-- Hook: `.githooks/pre-commit`
-
-## Useful Notes
-
-- Default `BASE_URL` fallback is `https://restful-booker.herokuapp.com`.
-- HTML report is generated under `playwright-report/`.
-- JUnit report is generated under `test-results/junit-report.xml`.
+[ISC](LICENSE) © Code with MMAK

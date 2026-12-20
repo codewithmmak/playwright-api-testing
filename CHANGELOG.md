@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is
+based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+this project adheres to [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [2.0.0] - 2026-12-20
+
+Complete rebuild following the Senior Test Automation Architect review
+in `docs/ARCHITECTURE_REVIEW.md`.
+
+### Added
+
+- Service Object Model: `src/api/` (`BaseApi`, `PetApi`, `StoreApi`,
+  `UserApi`), the API equivalent of the Page Object Model.
+- Separate data layer (`src/data/factories.js`) with unique,
+  data-independent payloads and fixture-tracked cleanup
+  (`src/fixtures/apiFixtures.js`).
+- Environment profiles for dev/qa/staging/prod (`src/config/`),
+  `API_BASE_URL` override, `PETSTORE_API_KEY` from the environment, and
+  a shipped `.env.example`.
+- 10 unique Swagger Petstore tests (pet CRUD + form update, findByStatus,
+  negative cases, store inventory, user lifecycle), tagged
+  `@smoke`/`@regression`/area/`@auth`/`@negative`, with authorization
+  coverage via the `api_key` header (`special-key` demo key). One
+  additional `test.fixme` documents the invalid-key known gap.
+- Reporting: list + HTML + JSON + JUnit, uploaded as CI artifacts.
+- GitHub Actions (`api-tests.yml` with environment dispatch, `codeql.yml`),
+  Dependabot for npm and Actions.
+- Issue forms, pull request template, `CONTRIBUTING.md`, `SECURITY.md`,
+  `CODE_OF_CONDUCT.md`, ISC `LICENSE`, architecture/standards docs and
+  ADRs.
+- ESLint flat config and Prettier/EditorConfig gates that pass.
+
+### Changed
+
+- Playwright config is API-only (no Chromium browser project), with
+  CI-aware retries/workers and `forbidOnly` in CI.
+- `package.json`: truthful description, Node >= 20 engines, pruned
+  unused dependencies (`luxon`, `rimraf`, `npm-check-updates`), removed
+  stale `main` and headed/hooks scripts.
+- README rewritten so every claim matches a shipped file.
+
+### Removed
+
+- All 15 Restful Booker tests (11 numbered spec files), the demo
+  Todo-app example spec, static booking test data, empty `.gitkeep`
+  scaffolds, the unfinished `.kiro` framework-upgrade plan, the stale
+  report screenshot, and `renovate.json` (replaced by Dependabot).
