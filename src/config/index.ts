@@ -1,14 +1,17 @@
-'use strict';
+import fs from 'fs';
+import path from 'path';
+import dotenv from 'dotenv';
+import { environments } from './environments';
+import type { AppConfig, EnvName } from '../types';
 
-const fs = require('fs');
-const path = require('path');
-const dotenv = require('dotenv');
-const { environments } = require('./environments');
+export const SUPPORTED_ENVS = Object.keys(environments) as EnvName[];
+const DEFAULT_ENV: EnvName = 'dev';
 
-const SUPPORTED_ENVS = Object.keys(environments);
-const DEFAULT_ENV = 'dev';
+function isEnvName(value: string): value is EnvName {
+  return (SUPPORTED_ENVS as string[]).includes(value);
+}
 
-function loadEnvFile(testEnv) {
+function loadEnvFile(testEnv: EnvName): string | null {
   // Prefer an environment-specific file (.env.qa), fall back to .env.
   // Real environment variables (CI secrets, shell exports) always win
   // because dotenv does not overwrite variables that are already set.
@@ -23,7 +26,7 @@ function loadEnvFile(testEnv) {
   return null;
 }
 
-function withTrailingSlash(url) {
+function withTrailingSlash(url: string): string {
   return url.endsWith('/') ? url : `${url}/`;
 }
 
@@ -38,19 +41,24 @@ function withTrailingSlash(url) {
  *   in tests. It may be empty at config-load time so that tooling such as
  *   `playwright test --list` works without secrets; authorized calls fail
  *   with a clear error if it is missing when they run.
+ *
+ * Runtime validation is unchanged by the TypeScript conversion: types
+ * narrow TEST_ENV at compile time, the guard below still rejects
+ * unknown values from the actual environment.
  */
-function loadConfig() {
-  const testEnv = (process.env.TEST_ENV || DEFAULT_ENV).toLowerCase();
-  if (!SUPPORTED_ENVS.includes(testEnv)) {
+export function loadConfig(): Readonly<AppConfig> {
+  const rawTestEnv = (process.env.TEST_ENV || DEFAULT_ENV).toLowerCase();
+  if (!isEnvName(rawTestEnv)) {
     throw new Error(
-      `Unknown TEST_ENV "${testEnv}". Supported environments: ${SUPPORTED_ENVS.join(', ')}.`
+      `Unknown TEST_ENV "${rawTestEnv}". Supported environments: ${SUPPORTED_ENVS.join(', ')}.`
     );
   }
+  const testEnv: EnvName = rawTestEnv;
 
   loadEnvFile(testEnv);
 
   const baseUrl = process.env.API_BASE_URL || environments[testEnv].baseUrl;
-  let parsed;
+  let parsed: URL;
   try {
     parsed = new URL(baseUrl);
   } catch {
@@ -69,5 +77,3 @@ function loadConfig() {
     isCi: Boolean(process.env.CI),
   });
 }
-
-module.exports = { loadConfig, SUPPORTED_ENVS };

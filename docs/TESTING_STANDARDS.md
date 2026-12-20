@@ -41,7 +41,9 @@ lint enforces the mechanical ones.
   `src/schemas/` via `expectPetShape`/`expectOrderShape`/
   `expectUserShape`/`expectApiResponseShape`/`expectInventoryShape`.
   A schema change is a contract change: update the schema, its
-  deviation notes, and this doc in the same pull request. The
+  matching interface in `src/types/`, its deviation notes, and this
+  doc in the same pull request. The schemas are the runtime contract;
+  the interfaces are the compile-time mirror. The
   validator supports a documented draft-07 subset and throws on
   unsupported keywords (ADR-0003); `tests/contract.spec.js` proves it
   can fail.

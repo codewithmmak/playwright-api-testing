@@ -1,4 +1,4 @@
-'use strict';
+import type { EnvName, EnvironmentProfile } from '../types';
 
 /**
  * Environment profiles.
@@ -12,11 +12,9 @@
  * Note: the suite creates and deletes data. Point the `prod` profile at a
  * production system only if that is explicitly intended and approved.
  */
-const environments = {
+export const environments = {
   dev: { baseUrl: 'https://petstore.swagger.io/v2' },
   qa: { baseUrl: 'https://petstore.swagger.io/v2' },
   staging: { baseUrl: 'https://petstore.swagger.io/v2' },
   prod: { baseUrl: 'https://petstore.swagger.io/v2' },
-};
-
-module.exports = { environments };
+} as const satisfies Record<EnvName, EnvironmentProfile>;

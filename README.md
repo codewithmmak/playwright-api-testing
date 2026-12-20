@@ -8,7 +8,7 @@ A Playwright API testing framework for REST API automation and
 contract testing, built with [Playwright Test](https://playwright.dev/)
 and demonstrated against the [Swagger Petstore](https://petstore.swagger.io/)
 API. JavaScript today, with a TypeScript migration in progress
-(Phase 0 toolchain landed; see the architect review).
+(Phase 0 toolchain and Phase 1 types/config landed; see the architect review).
 
 It is structured the way a production test-automation project should be:
 a **Service Object Model** (the API equivalent of the Page Object Model),
@@ -98,7 +98,7 @@ Any slice also works directly, e.g. `npx playwright test --grep @auth`.
 | `API_BASE_URL`     | Overrides the profile base URL                                  |
 | `PETSTORE_API_KEY` | Sent as the `api_key` header; `special-key` for the public demo |
 
-Profiles live in `src/config/environments.js`. Petstore has a single
+Profiles live in `src/config/environments.ts`. Petstore has a single
 public instance, so all profiles currently resolve to
 `https://petstore.swagger.io/v2`; pointing the suite at a real
 environment is a configuration change only. Local values go in `.env` or
@@ -175,6 +175,7 @@ src/
   data/                   factories: unique payloads, no secrets
   fixtures/               Service Objects + cleanup injected into tests
   schemas/                JSON Schema response contracts
+  types/                  TypeScript interfaces mirroring the schemas
   utils/                  schema validator, contract assertions, polling
 docs/                     architecture review, architecture, standards, ADRs
 .github/                  Actions workflows, Dependabot, issue/PR templates

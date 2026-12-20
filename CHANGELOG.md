@@ -6,8 +6,8 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Phase 3 (TypeScript migration) Phase 0 — toolchain spike. No test
-behaviour change; the suite is still 17 active tests + 1 `test.fixme`.
+Phase 3 (TypeScript migration) Phases 0–1. No test behaviour
+change; the suite is still 17 active tests + 1 `test.fixme`.
 
 ### Added
 
@@ -20,6 +20,13 @@ behaviour change; the suite is still 17 active tests + 1 `test.fixme`.
 - `src/schemas/index.ts` — first converted file, proving mixed
   JS -> TS imports and JSON module imports under Playwright before the
   remaining layers convert in later phases.
+- Phase 1 types + config: `src/types/` hand-written interfaces
+  mirroring the JSON Schemas (Pet, Order, User, ApiResponse, inventory,
+  plus `ApiResult<T>`/`ApiKeyOption`/`JsonSchema` plumbing types), and
+  `src/config/` converted to TypeScript (`EnvName` union, `as const`
+  profiles, `Readonly<AppConfig>`, runtime env validation unchanged).
+  Schema exports are asserted to the `JsonSchema` subset type.
+  `any`/`ts-ignore` count stays 0.
 
 ### Changed
 
