@@ -6,6 +6,33 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-20
+
+Phase 2 (order lifecycle + schema contracts) from
+`docs/ARCHITECTURE_REVIEW.md`.
+
+### Added
+
+- Store order lifecycle tests: create order for a created pet, GET/
+  DELETE/404 lifecycle, non-existent order 404, malformed payload
+  rejection (pins the live 500 deviation). Order IDs are large unique
+  values; verified live that the public instance deletes them despite
+  the spec's below-1000 note. `makeOrder` factory and `trackOrder`
+  cleanup.
+- JSON Schema response contracts in `src/schemas/` (Pet, Order, User,
+  ApiResponse, inventory) with a dependency-free draft-07-subset
+  validator (`src/utils/schemaValidator.js`, ADR-0003), wired into pet,
+  store, and user assertions, plus an offline test proving the
+  validator rejects malformed payloads. Suite is now 15 active tests
+  plus the 1 known-gap `test.fixme`.
+
+### Changed
+
+- Hand-written shape assertions replaced by schema validation.
+- Prepared workflow action bumps (checkout/setup-node/upload-artifact
+  v7, CodeQL v4) for the Node 20 / CodeQL v3 deprecations; workflow
+  files still require a manual paste by the repository owner.
+
 ## [2.0.0] - 2026-12-20
 
 Complete rebuild following the Senior Test Automation Architect review

@@ -19,7 +19,8 @@ lint enforces the mechanical ones.
 
 - Every test creates its own data with unique IDs/usernames and passes
   regardless of execution order or parallelism.
-- Register created resources with `cleanup.trackPet/trackUser`; the
+- Register created resources with
+  `cleanup.trackPet/trackUser/trackOrder`; the
   fixture deletes leftovers after the test, pass or fail.
 - Never assert on data that merely happens to exist on the shared
   public Petstore instance, beyond contract-level properties (for
@@ -33,6 +34,14 @@ lint enforces the mechanical ones.
   (for example: after DELETE, GET returns 404 — not just "DELETE 200").
 - Read-after-write assertions poll briefly (`pollUntil`) because the
   public instance is eventually consistent; do not add fixed sleeps.
+- Response bodies are validated against the JSON Schemas in
+  `src/schemas/` via `expectPetShape`/`expectOrderShape`/
+  `expectUserShape`/`expectApiResponseShape`/`expectInventoryShape`.
+  A schema change is a contract change: update the schema, its
+  deviation notes, and this doc in the same pull request. The
+  validator supports a documented draft-07 subset and throws on
+  unsupported keywords (ADR-0003); `tests/contract.spec.js` proves it
+  can fail.
 - Negative tests assert the exact error status (for example 404),
   not merely "not 200". Where the live API deviates from its spec,
   pin the verified actual behaviour with a comment recording the

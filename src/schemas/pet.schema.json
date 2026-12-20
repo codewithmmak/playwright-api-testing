@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Swagger Petstore Pet response. Matches the live public instance (probed 2026-12-20): id/category/name/photoUrls/tags/status echoed as sent. additionalProperties is false so contract drift (new/renamed fields) fails the suite and gets reviewed.",
+  "properties": {
+    "category": {
+      "additionalProperties": false,
+      "properties": { "id": { "type": "integer" }, "name": { "type": "string" } },
+      "type": "object"
+    },
+    "id": { "type": "integer" },
+    "name": { "minLength": 1, "type": "string" },
+    "photoUrls": { "items": { "type": "string" }, "type": "array" },
+    "status": { "enum": ["available", "pending", "sold"], "type": "string" },
+    "tags": {
+      "items": {
+        "additionalProperties": false,
+        "properties": { "id": { "type": "integer" }, "name": { "type": "string" } },
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": ["id", "name", "photoUrls"],
+  "title": "Pet",
+  "type": "object"
+}

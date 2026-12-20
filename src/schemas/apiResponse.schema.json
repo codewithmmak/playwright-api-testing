@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "description": "Swagger Petstore ApiResponse envelope returned by delete/error operations. Live values vary by operation (probed 2026-12-20): code 200/type unknown/message <id> on delete success; code 1/type error/message 'Order not found' on order 404; code 500 on malformed order payload. Only the shape is contracted, not the values.",
+  "properties": {
+    "code": { "type": "integer" },
+    "message": { "type": "string" },
+    "type": { "type": "string" }
+  },
+  "required": ["code", "type", "message"],
+  "title": "ApiResponse",
+  "type": "object"
+}

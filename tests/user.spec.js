@@ -2,7 +2,7 @@
 
 const { test, expect } = require('../src/fixtures/apiFixtures');
 const { makeUser } = require('../src/data/factories');
-const { expectUserShape, pollUntil } = require('../src/utils/assertions');
+const { expectApiResponseShape, expectUserShape, pollUntil } = require('../src/utils/assertions');
 
 test.describe('User endpoints', () => {
   test(
@@ -26,6 +26,7 @@ test.describe('User endpoints', () => {
 
       const login = await userApi.login(payload.username, payload.password);
       expect(login.status).toBe(200);
+      expectApiResponseShape(login.body);
       expect(String(login.body.message)).toContain('logged in user session');
 
       const deleted = await userApi.deleteUser(payload.username);

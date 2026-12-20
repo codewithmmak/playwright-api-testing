@@ -64,15 +64,30 @@ tests + 1 fixme, lint/format gates that pass, GitHub Actions + CodeQL +
 Dependabot, issue/PR templates, CONTRIBUTING/SECURITY/CODE_OF_CONDUCT/
 CHANGELOG/LICENSE, README and docs reconciled with shipped files.
 
-### Phase 2 — deepen coverage (trigger: Phase 1 CI green on `master`)
+### Phase 2 — deepen coverage (v2.1.0, delivered except image upload)
 
-- Store order lifecycle and pet image upload, once run against an
-  isolated Petstore instance where order IDs cannot collide with other
-  users of the shared public demo (spec restricts order delete to IDs
-  below 1000, which the public instance shares).
-- Enable the invalid-api-key test if/when filter enforcement is verified.
-- Contract validation against the OpenAPI schema (e.g. response schema
-  assertions generated from the spec) instead of hand-written shapes.
+Trigger met: Phase 1 CI green on `master` (API Tests and CodeQL).
+
+- **Store order lifecycle — delivered.** Create/GET/DELETE/404 plus
+  negative cases. The collision concern was resolved by evidence, not
+  an isolated instance: probed live 2026-12-20, the public instance
+  accepts, returns, and deletes orders with large unique IDs despite
+  the spec note restricting delete to IDs below 1000, so orders use
+  the same unique-ID strategy as pets. A malformed order payload
+  returns 500 (not a documented 400); pinned as a deviation.
+- **Schema contracts — delivered.** Hand-written shapes replaced by
+  JSON Schemas in `src/schemas/` validated by a dependency-free
+  draft-07-subset validator (ADR-0003), including an offline test
+  proving the validator rejects malformed payloads. Schemas pin the
+  verified live contract; generating them from the OpenAPI spec
+  remains a possible later step, not a gap in enforcement.
+- **Pet image upload — still pending** (Phase 2 remainder). Deferred
+  deliberately: multipart upload against the shared demo adds fixture
+  file handling for one endpoint; schedule it with the next coverage
+  increment or against an isolated instance.
+- **Invalid-api-key test — still `test.fixme`.** Enforcement was
+  verified _absent_ on the public demo in Phase 1, so the enable
+  condition has not occurred.
 
 ### Phase 3 — scale and typing (trigger: suite grows past ~50 tests or a second API)
 

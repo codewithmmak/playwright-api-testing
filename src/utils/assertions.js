@@ -1,32 +1,38 @@
 'use strict';
 
-const { expect } = require('@playwright/test');
-const { PET_STATUSES } = require('../data/factories');
+const { expectSchema } = require('./schemaValidator');
+const {
+  petSchema,
+  orderSchema,
+  userSchema,
+  apiResponseSchema,
+  inventorySchema,
+} = require('../schemas');
 
-/** Assert the Pet contract shape (status + schema, not just status). */
+/**
+ * Contract assertions: each response body is validated against its JSON
+ * Schema in src/schemas/ (status + schema + behaviour, never status
+ * alone). Schemas pin the verified live contract, including documented
+ * spec deviations. See docs/TESTING_STANDARDS.md.
+ */
 function expectPetShape(pet) {
-  expect(pet).toEqual(
-    expect.objectContaining({
-      id: expect.any(Number),
-      name: expect.any(String),
-      photoUrls: expect.any(Array),
-      tags: expect.any(Array),
-      status: expect.stringMatching(new RegExp(`^(${PET_STATUSES.join('|')})$`)),
-    })
-  );
+  expectSchema(petSchema, pet, 'Pet');
 }
 
-/** Assert the User contract shape. */
+function expectOrderShape(order) {
+  expectSchema(orderSchema, order, 'Order');
+}
+
 function expectUserShape(user) {
-  expect(user).toEqual(
-    expect.objectContaining({
-      id: expect.any(Number),
-      username: expect.any(String),
-      firstName: expect.any(String),
-      lastName: expect.any(String),
-      email: expect.stringContaining('@'),
-    })
-  );
+  expectSchema(userSchema, user, 'User');
+}
+
+function expectApiResponseShape(body) {
+  expectSchema(apiResponseSchema, body, 'ApiResponse');
+}
+
+function expectInventoryShape(body) {
+  expectSchema(inventorySchema, body, 'Inventory');
 }
 
 /**
@@ -51,4 +57,11 @@ async function pollUntil(check, { timeoutMs = 10000, intervalMs = 500 } = {}) {
   }
 }
 
-module.exports = { expectPetShape, expectUserShape, pollUntil };
+module.exports = {
+  expectPetShape,
+  expectOrderShape,
+  expectUserShape,
+  expectApiResponseShape,
+  expectInventoryShape,
+  pollUntil,
+};

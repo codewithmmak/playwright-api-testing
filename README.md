@@ -26,8 +26,11 @@ produced this structure is recorded in
   `API_BASE_URL` override; api key from the environment, never hard-coded
 - Authorization-filter coverage using the documented Petstore demo key
   `special-key`, sent as the `api_key` header via `PETSTORE_API_KEY`
+- JSON Schema contract validation (`src/schemas/`) on pet/order/user/
+  inventory/ApiResponse bodies, so response drift fails the suite
+- Store order lifecycle coverage with unique, collision-proof order IDs
 - Tagged tests (`@smoke`, `@regression`, `@pet`, `@store`, `@user`,
-  `@auth`, `@negative`) for slice runs
+  `@auth`, `@negative`, `@contract`) for slice runs
 - ESLint flat config + Prettier gates, CodeQL, Dependabot
 - API-only Playwright project: no browser download needed to run
 
@@ -56,7 +59,7 @@ No browser install step is required: the suite is API-only.
 | ------------------------- | ---------------------------------------------- |
 | `npm test`                | Full suite (default `dev` profile)             |
 | `npm run test:smoke`      | `@smoke` slice                                 |
-| `npm run test:regression` | `@regression` slice (all 10 active tests)      |
+| `npm run test:regression` | `@regression` slice (all 15 active tests)      |
 | `npm run test:dev`        | Full suite, `dev` profile                      |
 | `npm run test:qa`         | Full suite, `qa` profile                       |
 | `npm run test:staging`    | Full suite, `staging` profile                  |
@@ -89,7 +92,7 @@ as a repository variable.
 
 ## Test cases
 
-10 active, unique, data-independent tests, plus 1 known-gap `test.fixme`:
+15 active, unique, data-independent tests, plus 1 known-gap `test.fixme`:
 
 | #   | Test                                                               | Tags                   |
 | --- | ------------------------------------------------------------------ | ---------------------- |
@@ -103,28 +106,51 @@ as a repository variable.
 | 8   | `GET /pet/findByStatus` with an unknown status returns empty list  | `@pet @negative`       |
 | 9   | `GET /store/inventory` with `api_key` returns numeric counts       | `@smoke @store @auth`  |
 | 10  | User lifecycle: create, read, login, delete, then 404              | `@user`                |
+| 11  | `POST /store/order` creates an order, full contract                | `@smoke @store`        |
+| 12  | Order lifecycle: GET, DELETE, then GET 404s                        | `@store`               |
+| 13  | `GET /store/order/{id}` for a non-existent order returns 404       | `@store @negative`     |
+| 14  | `POST /store/order` with a malformed payload is rejected (500)     | `@store @negative`     |
+| 15  | Schema validator accepts valid, rejects malformed (offline)        | `@contract @negative`  |
 | —   | `DELETE /pet/{id}` with an invalid `api_key` is rejected (`fixme`) | `@pet @auth @negative` |
 
 The `fixme` case is a documented known gap, not a skipped failure: the
 spec marks `api_key` optional on delete and negative-path enforcement is
 not present on the public demo (verified live: an invalid key deleted
 successfully). Test 8 likewise pins a verified spec deviation: unknown
-status returns `200 []`, not the documented 400. See `tests/auth.spec.js`.
+status returns `200 []`, not the documented 400. Test 14 pins another:
+a malformed order payload returns 500, not a documented 400. Order IDs
+are large unique values — the spec note restricts order delete to IDs
+below 1000, but that range is shared by every demo user; verified live,
+the instance accepts and deletes large unique IDs, so data independence
+wins. See `tests/auth.spec.js` and `src/data/factories.js`.
+
+## Schema contracts
+
+Response bodies are validated against JSON Schemas in `src/schemas/`
+(Pet, Order, User, ApiResponse, inventory map) by a dependency-free
+validator (`src/utils/schemaValidator.js`) supporting a documented
+draft-07 subset; unsupported keywords throw rather than silently pass.
+Schemas pin the verified live contract, including deviations recorded
+in each schema's description, and `additionalProperties: false` makes
+field drift a reviewed failure. Test 15 proves the validator can fail.
+Rationale: [ADR-0003](docs/adr/0003-schema-contracts-without-ajv.md).
 
 ## Project structure
 
 ```text
 tests/                    behaviour only, tagged, data-independent
   pet.spec.js             pet endpoints (8 tests)
-  store.spec.js           store inventory (1 test)
+  store.spec.js           store inventory + order lifecycle (5 tests)
   user.spec.js            user lifecycle (1 test)
+  contract.spec.js        schema validator can fail (1 test, offline)
   auth.spec.js            authorization known-gap (1 fixme)
 src/
   api/                    Service Objects: BaseApi, PetApi, StoreApi, UserApi
   config/                 environment profiles, env loading, validation
   data/                   factories: unique payloads, no secrets
   fixtures/               Service Objects + cleanup injected into tests
-  utils/                  contract assertions, read-after-write polling
+  schemas/                JSON Schema response contracts
+  utils/                  schema validator, contract assertions, polling
 docs/                     architecture review, architecture, standards, ADRs
 .github/                  Actions workflows, Dependabot, issue/PR templates
 playwright.config.js      API-only project, reporters, CI-aware settings
