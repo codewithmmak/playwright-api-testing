@@ -6,6 +6,22 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+Phase 3 (TypeScript migration) Phase 0 — toolchain spike. No test
+behaviour change; the suite is still 17 active tests + 1 `test.fixme`.
+
+### Added
+
+- TypeScript toolchain: `typescript@~6.0` (pinned below 6.1 because
+  typescript-eslint 8.76 declares TypeScript `>=4.8.4 <6.1.0`),
+  `typescript-eslint`, `@types/node` (Node 22), strict `tsconfig.json`
+  (CommonJS retained, `noEmit` — Playwright transpiles natively),
+  `npm run typecheck`, ESLint TypeScript block (`no-explicit-any` and
+  `ban-ts-comment` as errors), and a Renovate rule holding TypeScript
+  below 6.1 until typescript-eslint supports it.
+- `src/schemas/index.ts` — first converted file, proving mixed
+  JS -> TS imports and JSON module imports under Playwright before the
+  remaining layers convert in later phases.
+
 ## [2.2.0] - 2026-12-20
 
 Phase 2 remainder (pet image upload) from

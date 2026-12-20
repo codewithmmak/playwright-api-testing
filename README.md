@@ -69,6 +69,7 @@ No browser install step is required: the suite is API-only.
 | `npm run test:list`       | List tests without running them                |
 | `npm run test:report`     | Open the last HTML report                      |
 | `npm run lint`            | ESLint                                         |
+| `npm run typecheck`       | TypeScript check (`tsc --noEmit`, strict)      |
 | `npm run format`          | Prettier check (`format:write` to apply)       |
 
 Any slice also works directly, e.g. `npx playwright test --grep @auth`.
@@ -175,7 +176,7 @@ JUnit/JSON results as artifacts on every run.
 ## CI
 
 [GitHub Actions](.github/workflows/api-tests.yml) runs lint, format
-check, and the suite on pushes and pull requests to `master`, and can be
+check, typecheck, and the suite on pushes and pull requests to `master`, and can be
 dispatched manually with an environment-profile choice. CodeQL analyses
 the JavaScript, and Dependabot keeps npm and Actions dependencies
 current.

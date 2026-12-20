@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "allowedVersions": "<6.1.0",
+      "description": "typescript-eslint 8.76 declares TypeScript >=4.8.4 <6.1.0; TypeScript 7 ships without the JS API it needs. Hold TypeScript below 6.1 until typescript-eslint supports it.",
+      "matchPackageNames": ["typescript"]
+    }
+  ]
+}

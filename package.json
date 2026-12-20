@@ -4,11 +4,14 @@
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.65.1",
+    "@types/node": "^22.20.8",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0"
   },
   "engines": {
     "node": ">=20"
@@ -37,7 +40,8 @@
     "test:regression": "playwright test --grep @regression",
     "test:report": "playwright show-report",
     "test:smoke": "playwright test --grep @smoke",
-    "test:staging": "cross-env TEST_ENV=staging playwright test"
+    "test:staging": "cross-env TEST_ENV=staging playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "version": "2.2.0"
 }
