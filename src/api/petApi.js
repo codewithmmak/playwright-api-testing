@@ -20,6 +20,21 @@ class PetApi extends BaseApi {
     return this.post(`pet/${petId}`, { form: { name, status } });
   }
 
+  /**
+   * Upload a pet image (multipart/form-data). `file` is a Playwright
+   * multipart file part: { name, mimeType, buffer } — see
+   * makePetImage() in the data layer; no binary fixture is committed.
+   * Verified live 2026-12-20: returns the ApiResponse envelope whose
+   * message echoes the metadata, file name, and byte count. The public
+   * demo does not validate that the pet exists or that a file was sent
+   * (both return 200); only a non-integer pet ID is rejected (404).
+   */
+  uploadPetImage(petId, { additionalMetadata, file }) {
+    return this.post(`pet/${petId}/uploadImage`, {
+      multipart: { additionalMetadata, file },
+    });
+  }
+
   findPetsByStatus(status) {
     return this.get('pet/findByStatus', { params: { status } });
   }

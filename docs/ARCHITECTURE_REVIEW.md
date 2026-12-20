@@ -64,7 +64,7 @@ tests + 1 fixme, lint/format gates that pass, GitHub Actions + CodeQL +
 Dependabot, issue/PR templates, CONTRIBUTING/SECURITY/CODE_OF_CONDUCT/
 CHANGELOG/LICENSE, README and docs reconciled with shipped files.
 
-### Phase 2 — deepen coverage (v2.1.0, delivered except image upload)
+### Phase 2 — deepen coverage (v2.1.0–v2.2.0, delivered)
 
 Trigger met: Phase 1 CI green on `master` (API Tests and CodeQL).
 
@@ -81,10 +81,13 @@ Trigger met: Phase 1 CI green on `master` (API Tests and CodeQL).
   proving the validator rejects malformed payloads. Schemas pin the
   verified live contract; generating them from the OpenAPI spec
   remains a possible later step, not a gap in enforcement.
-- **Pet image upload — still pending** (Phase 2 remainder). Deferred
-  deliberately: multipart upload against the shared demo adds fixture
-  file handling for one endpoint; schedule it with the next coverage
-  increment or against an isolated instance.
+- **Pet image upload — delivered (v2.2.0).** Multipart upload with an
+  in-memory 1x1 PNG from the data layer (no binary fixture committed),
+  asserting the ApiResponse contract and exact echoed
+  metadata/file-name/byte-count message, plus a non-integer-ID 404
+  negative case. Probed live 2026-12-20: the demo does not validate
+  pet existence or file presence on upload (both return 200) and does
+  not update the pet's `photoUrls`; pinned in test comments.
 - **Invalid-api-key test — still `test.fixme`.** Enforcement was
   verified _absent_ on the public demo in Phase 1, so the enable
   condition has not occurred.

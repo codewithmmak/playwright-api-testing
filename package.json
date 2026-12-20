@@ -1,6 +1,6 @@
 {
   "author": "Code with MMAK",
-  "description": "Industry-standard Playwright API test automation framework (Service Object Model, layered data/config, schema contracts, multi-environment) with a 15-case Swagger Petstore suite",
+  "description": "Industry-standard Playwright API test automation framework (Service Object Model, layered data/config, schema contracts, multi-environment) with a 17-case Swagger Petstore suite",
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.65.1",
@@ -39,5 +39,5 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:staging": "cross-env TEST_ENV=staging playwright test"
   },
-  "version": "2.1.0"
+  "version": "2.2.0"
 }

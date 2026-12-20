@@ -59,6 +59,29 @@ function makeUser(overrides = {}) {
   };
 }
 
+// 1x1 transparent PNG, generated in memory so the repo stays text-only
+// (no binary fixtures to review, diff, or push).
+const ONE_PIXEL_PNG_BASE64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
+
+/**
+ * Multipart payload for POST /pet/{id}/uploadImage: unique metadata and
+ * file name per call so the echoed ApiResponse message can be asserted
+ * exactly, plus the in-memory PNG as a Playwright file part.
+ */
+function makePetImage(overrides = {}) {
+  const token = `${Date.now().toString(36)}-${faker.string.alphanumeric(6).toLowerCase()}`;
+  return {
+    additionalMetadata: `qa-upload-${token}`,
+    file: {
+      name: `pet-${token}.png`,
+      mimeType: 'image/png',
+      buffer: Buffer.from(ONE_PIXEL_PNG_BASE64, 'base64'),
+    },
+    ...overrides,
+  };
+}
+
 const ORDER_STATUSES = ['placed', 'approved', 'delivered'];
 
 /**
@@ -86,6 +109,7 @@ module.exports = {
   makePet,
   makeUser,
   makeOrder,
+  makePetImage,
   uniqueId,
   uniqueUsername,
   PET_STATUSES,
