@@ -1,4 +1,17 @@
+# Dependencies
 node_modules/
+
+# Environment files and secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Playwright outputs
 /test-results/
 /playwright-report/
 /playwright/.cache/
+coverage/
+
+# OS / editor noise
+.DS_Store
+*.log

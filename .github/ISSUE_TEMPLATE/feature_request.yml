@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a new test case, endpoint coverage, or framework improvement
+title: '[Feature]: '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Which endpoint, behaviour, or workflow is not covered today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: >
+        For a new test case: endpoint, setup data, assertions, cleanup,
+        and tags (@smoke/@regression, area, @negative/@auth).
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: standards
+    attributes:
+      label: Standards check
+      options:
+        - label: Follows the Service Object / data / fixtures layers (docs/TESTING_STANDARDS.md)
+        - label: Data-independent, with cleanup, no hard-coded IDs, URLs, or secrets

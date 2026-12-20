@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Testing standards and architecture
+    url: https://github.com/codewithmmak/playwright-api-testing/blob/master/docs/TESTING_STANDARDS.md
+    about: Read how tests are structured before proposing a new one.
+  - name: Security policy
+    url: https://github.com/codewithmmak/playwright-api-testing/blob/master/SECURITY.md
+    about: Report vulnerabilities privately, never in a public issue.

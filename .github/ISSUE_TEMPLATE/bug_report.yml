@@ -1,0 +1,47 @@
+name: Bug report
+description: A test, framework layer, or CI job is behaving incorrectly
+title: '[Bug]: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please include the exact command and output —
+        "tests fail" without evidence cannot be reproduced or fixed.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: What did you run, and what went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands, e.g. `TEST_ENV=qa npm test`
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Test / CI output
+      description: Paste the failing output or link the Actions run and HTML report artifact.
+      render: shell
+  - type: input
+    id: environment
+    attributes:
+      label: Environment profile and target
+      placeholder: dev / qa / staging / prod, base URL if overridden
+  - type: input
+    id: versions
+    attributes:
+      label: Node.js and Playwright versions
+      placeholder: node --version, npx playwright --version
