@@ -99,6 +99,8 @@ export interface ApiResult<T> {
   ok: boolean;
   headers: Record<string, string>;
   body: T;
+  /** Wall-clock request duration in milliseconds, measured around fetch(). */
+  durationMs: number;
 }
 
 /**
