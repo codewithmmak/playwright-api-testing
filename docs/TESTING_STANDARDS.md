@@ -47,6 +47,7 @@ lint enforces the mechanical ones.
   validator supports a documented draft-07 subset and throws on
   unsupported keywords (ADR-0003); `tests/contract.spec.ts` proves it
   can fail.
+- Response-time assertions use `expectResponseTimeUnder(response, ms)` to catch order-of-magnitude latency regressions (for example a stalled endpoint jumping from hundreds of milliseconds to tens of seconds). Keep thresholds generous against shared or public environments such as Petstore — latency varies with load and geography, so these checks are coarse smoke guards, not performance benchmarks.
 - Negative tests assert the exact error status (for example 404),
   not merely "not 200". Where the live API deviates from its spec,
   pin the verified actual behaviour with a comment recording the
