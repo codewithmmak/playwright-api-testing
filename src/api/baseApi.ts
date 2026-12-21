@@ -84,6 +84,7 @@ export class BaseApi {
     path: string,
     { apiKey, data, form, multipart, params }: SendOptions = {}
   ): Promise<ApiResult<T>> {
+    const startedAt = Date.now();
     const response = await this.request.fetch(path, {
       method: method.toUpperCase(),
       headers: {
@@ -103,6 +104,7 @@ export class BaseApi {
       // documented body contract, enforced at runtime by the schema
       // assertions, not by the compiler.
       body: (await this.parseBody(response)) as T,
+      durationMs: Date.now() - startedAt,
     };
   }
 

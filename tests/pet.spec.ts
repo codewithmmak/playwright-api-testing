@@ -1,6 +1,6 @@
 import { test, expect } from '../src/fixtures/apiFixtures';
 import { makePet, makePetImage, uniqueId } from '../src/data/factories';
-import { expectApiResponseShape, expectPetShape, pollUntil } from '../src/utils/assertions';
+import { expectApiResponseShape, expectPetShape, expectResponseTimeUnder, pollUntil } from '../src/utils/assertions';
 import type { Pet } from '../src/types';
 
 test.describe('Pet endpoints', () => {
@@ -88,6 +88,16 @@ test.describe('Pet endpoints', () => {
       for (const pet of body) {
         expect(pet.status).toBe('available');
       }
+    }
+  );
+
+  test(
+    'GET /pet/findByStatus responds within generous latency budget',
+    { tag: ['@regression', '@pet'] },
+    async ({ petApi }) => {
+      const result = await petApi.findPetsByStatus('available');
+      expect(result.status).toBe(200);
+      expectResponseTimeUnder(result, 10_000);
     }
   );
 

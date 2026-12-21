@@ -1,3 +1,4 @@
+import { expect } from '@playwright/test';
 import { expectSchema } from './schemaValidator';
 import { petSchema, orderSchema, userSchema, apiResponseSchema, inventorySchema } from '../schemas';
 import type { ApiResponse, Inventory, Order, Pet, User } from '../types';
@@ -60,4 +61,19 @@ export async function pollUntil<T>(
       await new Promise((resolve) => setTimeout(resolve, intervalMs));
     }
   }
+}
+
+/**
+ * Guard against order-of-magnitude latency regressions without turning
+ * functional API tests into brittle benchmarks. Keep thresholds generous
+ * against shared or public environments (see docs/TESTING_STANDARDS.md).
+ */
+export function expectResponseTimeUnder(
+  response: Pick<{ durationMs: number }, 'durationMs'>,
+  maxMs: number
+): void {
+  expect(
+    response.durationMs,
+    `Expected response time ${response.durationMs}ms to be under ${maxMs}ms`
+  ).toBeLessThan(maxMs);
 }
